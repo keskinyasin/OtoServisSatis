@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
@@ -11,11 +12,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     {
         private readonly IService<Kullanici> _service;
         private readonly IService<Rol> _serviceRole;
+        private readonly IPasswordHasher<Kullanici> _hasher;
 
-        public LoginController(IService<Kullanici> service, IService<Rol> serviceRole)
+        public LoginController(IService<Kullanici> service, IService<Rol> serviceRole, IPasswordHasher<Kullanici> hasher)
         {
             _service = service;
             _serviceRole = serviceRole;
+            _hasher = hasher;
         }
         public async Task<IActionResult> Logout()
         {
@@ -31,8 +34,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             try
             {
-                var account = _service.Get(k=>k.Email == email && k.Sifre == password && k.AktifMi == true);
-                if (account == null) 
+                var account = _service.Get(k=>k.Email == email && k.AktifMi);
+                if (account == null || _hasher.VerifyHashedPassword(account, account.Sifre, password ?? "") == PasswordVerificationResult.Failed)
                 {
                     TempData["Mesaj"] = "Giriş Başarısız";
                 }
@@ -48,7 +51,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                     {
                         claims.Add(new Claim("Role", rol.Adi));
                     }
-                    var userIdentity = new ClaimsIdentity(claims);
+                    var userIdentity = new ClaimsIdentity(claims, "Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
                     await HttpContext.SignInAsync(principal);
                     return Redirect("/Admin");

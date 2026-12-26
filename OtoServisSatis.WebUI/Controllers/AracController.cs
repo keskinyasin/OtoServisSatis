@@ -28,7 +28,7 @@ namespace OtoServisSatis.WebUI.Controllers
         }
         public async Task<IActionResult> Ara(string q)
         {
-            var model = await _serviceArac.GetCustomCarList(c => c.SatistaMi && c.Marka.Adi.Contains(q) || c.KasaTipi.Contains(q) || c.Modeli.Contains(q));
+            var model = await _serviceArac.GetCustomCarList(c => c.SatistaMi && (string.IsNullOrEmpty(q) || c.Marka.Adi.Contains(q) || c.KasaTipi.Contains(q) || c.Modeli.Contains(q)));
             return View(model);
         }
         [HttpPost]
