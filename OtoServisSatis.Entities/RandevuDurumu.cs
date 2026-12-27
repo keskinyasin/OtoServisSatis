@@ -1,0 +1,9 @@
+﻿namespace OtoServisSatis.Entities
+{
+    public enum RandevuDurumu
+    {
+        Bekliyor = 0,
+        Onaylandi = 1,
+        Reddedildi = 2
+    }
+}

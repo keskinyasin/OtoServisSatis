@@ -19,6 +19,7 @@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Arac" asp-action="List">Araçlar</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Index">Servis randevusu</a></li>
                     </ul>
                     <form class="my-2 my-lg-0 me-lg-3" role="search" asp-area="" asp-controller="Arac" asp-action="Ara" method="get">
                         <input name="q" type="search" class="form-control" placeholder="Marka, model, kasa tipi" aria-label="Araç ara" value="@ViewData["Arama"]" />

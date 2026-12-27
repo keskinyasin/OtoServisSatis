@@ -1,6 +1,7 @@
 ﻿@model Kullanici
 @{
     ViewData["Title"] = "Hesabım";
+    var randevular = ViewBag.Randevular as List<Randevu> ?? new List<Randevu>();
 }
 
 <div class="row justify-content-center">
@@ -13,7 +14,26 @@
                 <div><dt>Telefon</dt><dd>@(string.IsNullOrEmpty(Model.Telefon) ? "Eklenmemiş" : Model.Telefon)</dd></div>
                 <div><dt>Üyelik tarihi</dt><dd>@Model.EklenmeTarihi?.ToString("dd.MM.yyyy")</dd></div>
             </dl>
-            <a class="btn btn-levha" asp-controller="Arac" asp-action="List">Araçlara bak</a>
+            <a class="btn btn-levha" asp-controller="Randevu" asp-action="Index">Servis randevusu al</a>
+        </div>
+        <div class="kutu mt-4">
+            <h2 class="h4 mb-3">Servis randevularım</h2>
+            @if (randevular.Count == 0)
+            {
+                <p class="mb-0">Henüz randevun yok.</p>
+            }
+            else
+            {
+                <dl class="ozellik">
+                    @foreach (var randevu in randevular)
+                    {
+                        <div>
+                            <dt>@randevu.Tarih.ToString("dd.MM.yyyy HH.mm"), @randevu.AracPlaka<br />@randevu.Sorun</dt>
+                            <dd><span class="badge @randevu.Durum.Renk()">@randevu.Durum.Metin()</span></dd>
+                        </div>
+                    }
+                </dl>
+            }
         </div>
     </div>
 </div>

@@ -14,20 +14,28 @@ namespace OtoServisSatis.WebUI.Controllers
         private readonly IService<Kullanici> _service;
         private readonly IService<Rol> _serviceRol;
         private readonly IPasswordHasher<Kullanici> _hasher;
+        private readonly IService<Randevu> _serviceRandevu;
 
-        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher)
+        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher, IService<Randevu> serviceRandevu)
         {
             _service = service;
             _serviceRol = serviceRol;
             _hasher = hasher;
+            _serviceRandevu = serviceRandevu;
         }
         [Authorize(Policy = "CustomerPolicy")]
         public async Task<IActionResult> Index()
         {
             var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var model = int.TryParse(id, out var kullaniciId) ? await _service.FindAsync(kullaniciId) : null;
-            // Eski oturumlarda kullanıcı numarası yoktur, yeniden giriş istenir.
-            return model is null ? RedirectToAction(nameof(Logout)) : View(model);
+            if (model is null)
+            {
+                // Eski oturumlarda kullanıcı numarası yoktur, yeniden giriş istenir.
+                return RedirectToAction(nameof(Logout));
+            }
+            var randevular = await _serviceRandevu.GetAllAsync(r => r.KullaniciId == model.Id);
+            ViewBag.Randevular = randevular.OrderByDescending(r => r.Tarih).ToList();
+            return View(model);
         }
         public IActionResult Register()
         {

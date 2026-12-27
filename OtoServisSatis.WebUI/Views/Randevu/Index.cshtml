@@ -1,0 +1,53 @@
+﻿@model RandevuViewModel
+@{
+    ViewData["Title"] = "Servis randevusu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="kutu">
+            <h1 class="h3 mb-1">Servis randevusu</h1>
+            <p>Pazar dışında her gün 09.00 ile 18.00 arası açığız.</p>
+            <form asp-action="Index">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <input asp-for="Gun" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Gun" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <select asp-for="Saat" class="form-select">
+                        @for (var saat = RandevuViewModel.IlkSaat; saat <= RandevuViewModel.SonSaat; saat++)
+                        {
+                            <option value="@saat">@(saat.ToString("00")).00</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AracPlaka" class="form-label"></label>
+                    <input asp-for="AracPlaka" type="text" class="form-control" />
+                    <span asp-validation-for="AracPlaka" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AracBilgisi" class="form-label"></label>
+                    <input asp-for="AracBilgisi" type="text" class="form-control" placeholder="Örneğin Renault Clio" />
+                    <span asp-validation-for="AracBilgisi" class="text-danger"></span>
+                </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Sorun" class="form-label"></label>
+                    <textarea asp-for="Sorun" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Sorun" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-levha">Randevu iste</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
