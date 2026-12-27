@@ -16,7 +16,7 @@ namespace OtoServisSatis.Entities
         public string Adi { get; set; }
         [StringLength(50),Display(Name ="Soyadı"), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Soyadi { get; set; }
-        [StringLength(50), Required(ErrorMessage = "{0} boş bırakılamaz!")]
+        [Display(Name = "E-posta"), StringLength(50), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Email { get; set; }
         [StringLength(20)]
         public string? Telefon { get; set; }

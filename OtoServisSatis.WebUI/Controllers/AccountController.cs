@@ -22,9 +22,12 @@ namespace OtoServisSatis.WebUI.Controllers
             _hasher = hasher;
         }
         [Authorize(Policy = "CustomerPolicy")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var model = int.TryParse(id, out var kullaniciId) ? await _service.FindAsync(kullaniciId) : null;
+            // Eski oturumlarda kullanıcı numarası yoktur, yeniden giriş istenir.
+            return model is null ? RedirectToAction(nameof(Logout)) : View(model);
         }
         public IActionResult Register()
         {
@@ -53,7 +56,8 @@ namespace OtoServisSatis.WebUI.Controllers
                     kullanici.Sifre = _hasher.HashPassword(kullanici, kullanici.Sifre);
                     await _service.AddAsync(kullanici);
                     await _service.SaveAsync();
-                    return RedirectToAction(nameof(Index));
+                    TempData["Mesaj"] = "Kaydın tamam, şimdi giriş yapabilirsin.";
+                    return RedirectToAction(nameof(Login));
                 }
                 catch (Exception)
                 {
@@ -69,6 +73,10 @@ namespace OtoServisSatis.WebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel)
         {
+            if (!ModelState.IsValid)
+            {
+                return View();
+            }
             try
             {
                 var account = await _service.GetAsync(k => k.Email == customerViewModel.Email && k.AktifMi);
@@ -81,6 +89,7 @@ namespace OtoServisSatis.WebUI.Controllers
                     var rol = _serviceRol.Get(r => r.Id == account.RolId);
                     var claims = new List<Claim>()
                     {
+                        new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()),
                         new Claim(ClaimTypes.Name, account.Adi),
 
                     };

@@ -1,0 +1,46 @@
+﻿@model AdminAramaViewModel
+@{
+    ViewData["Title"] = "Arama";
+}
+
+<h1 class="mt-4 mb-4">Arama</h1>
+
+@if (string.IsNullOrEmpty(ViewData["Arama"] as string))
+{
+    <p>Üstteki kutuya bir marka, müşteri adı ya da plaka yaz.</p>
+}
+else if (Model.Toplam == 0)
+{
+    <p>"@ViewData["Arama"]" için kayıt bulunamadı.</p>
+}
+
+@if (Model.Araclar.Count > 0)
+{
+    <h2 class="h4">Araçlar (@Model.Araclar.Count)</h2>
+    <div class="list-group mb-4">
+        @foreach (var kayit in Model.Araclar)
+        {
+            <a class="list-group-item list-group-item-action" href="/Admin/Cars/Edit/@kayit.Id">@kayit.Marka?.Adi @kayit.Modeli (@kayit.ModelYili), @(kayit.SatistaMi ? "satışta" : "satıldı")</a>
+        }
+    </div>
+}
+@if (Model.Musteriler.Count > 0)
+{
+    <h2 class="h4">Müşteriler (@Model.Musteriler.Count)</h2>
+    <div class="list-group mb-4">
+        @foreach (var kayit in Model.Musteriler)
+        {
+            <a class="list-group-item list-group-item-action" href="/Admin/Customers/Edit/@kayit.Id">@kayit.Adi @kayit.Soyadi, @kayit.Email</a>
+        }
+    </div>
+}
+@if (Model.Servisler.Count > 0)
+{
+    <h2 class="h4">Servis kayıtları (@Model.Servisler.Count)</h2>
+    <div class="list-group mb-4">
+        @foreach (var kayit in Model.Servisler)
+        {
+            <a class="list-group-item list-group-item-action" href="/Admin/Services/Edit/@kayit.Id">@kayit.AracPlaka, @kayit.Marka @kayit.Model: @kayit.AracSorunu</a>
+        }
+    </div>
+}

@@ -1,0 +1,45 @@
+﻿@model BilgiTalebiViewModel
+
+<section class="kutu mt-4" id="bilgi-al">
+    <h2 class="h4 mb-3">Bu araç için bilgi al</h2>
+    <form asp-controller="Arac" asp-action="BilgiAl" asp-route-id="@Model.AracId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="AracId" />
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Adi" class="form-label"></label>
+                    <input asp-for="Adi" type="text" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Adi" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Soyadi" class="form-label"></label>
+                    <input asp-for="Soyadi" type="text" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Soyadi" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" type="tel" class="form-control" autocomplete="tel" />
+                    <span asp-validation-for="Telefon" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Notlar" class="form-label"></label>
+            <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Notlar" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-levha">Talebi gönder</button>
+    </form>
+</section>

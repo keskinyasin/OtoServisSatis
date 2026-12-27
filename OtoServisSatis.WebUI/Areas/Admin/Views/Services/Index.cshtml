@@ -55,16 +55,16 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.ServiseGelisTarihi)
+                @item.ServiseGelisTarihi.ToString("dd.MM.yyyy")
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.AracSorunu)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.ServisUcreti)
+                @item.ServisUcreti.ToTl()
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.ServistenCikisTarihi)
+                @item.ServistenCikisTarihi.ToString("dd.MM.yyyy")
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.YapilanIslemler)

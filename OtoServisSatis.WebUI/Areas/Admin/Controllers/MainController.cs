@@ -49,5 +49,19 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 SonServisler = servisler.OrderByDescending(s => s.ServiseGelisTarihi).Take(5).ToList()
             });
         }
+
+        public async Task<IActionResult> Ara(string? q)
+        {
+            q = q?.Trim();
+            ViewData["Arama"] = q;
+            var model = new AdminAramaViewModel();
+            if (!string.IsNullOrEmpty(q))
+            {
+                model.Araclar = await _serviceArac.GetCustomCarList(a => a.Marka.Adi.Contains(q) || a.Modeli.Contains(q) || a.KasaTipi.Contains(q));
+                model.Musteriler = await _serviceMusteri.GetAllAsync(m => (m.Adi + " " + m.Soyadi).Contains(q) || m.Email.Contains(q) || (m.Telefon != null && m.Telefon.Contains(q)));
+                model.Servisler = await _serviceServis.GetAllAsync(s => s.AracPlaka.Contains(q) || s.Marka.Contains(q) || (s.Model != null && s.Model.Contains(q)));
+            }
+            return View(model);
+        }
     }
 }

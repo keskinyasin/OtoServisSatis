@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
+using OtoServisSatis.WebUI.Models;
 
 namespace OtoServisSatis.WebUI.Controllers
 {
@@ -18,7 +19,7 @@ namespace OtoServisSatis.WebUI.Controllers
         public async Task<IActionResult> Index(int id)
         {
             var model = await _serviceArac.GetCustomCar(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
         [Route("tum-araclarimiz")]
         public async Task<IActionResult> List()
@@ -26,28 +27,48 @@ namespace OtoServisSatis.WebUI.Controllers
             var model = await _serviceArac.GetCustomCarList(c=>c.SatistaMi);
             return View(model);
         }
-        public async Task<IActionResult> Ara(string q)
+        public async Task<IActionResult> Ara(string? q)
         {
+            q = q?.Trim();
+            ViewData["Arama"] = q;
             var model = await _serviceArac.GetCustomCarList(c => c.SatistaMi && (string.IsNullOrEmpty(q) || c.Marka.Adi.Contains(q) || c.KasaTipi.Contains(q) || c.Modeli.Contains(q)));
             return View(model);
         }
         [HttpPost]
-        public async Task<IActionResult> MusteriKayit(Musteri musteri)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BilgiAl(BilgiTalebiViewModel talep)
         {
+            var arac = await _serviceArac.GetCustomCar(talep.AracId);
+            if (arac is null || !arac.SatistaMi)
+            {
+                return NotFound();
+            }
             if (ModelState.IsValid)
             {
                 try
                 {
-                    await _serviceMusteri.AddAsync(musteri);
+                    await _serviceMusteri.AddAsync(new Musteri
+                    {
+                        Adi = talep.Adi,
+                        Soyadi = talep.Soyadi,
+                        Email = talep.Email,
+                        Telefon = talep.Telefon,
+                        Notlar = talep.Notlar,
+                        AracId = talep.AracId,
+                        // Bilgi isteyen ziyaretçiden kimlik numarası istenmez.
+                        TcNo = ""
+                    });
                     await _serviceMusteri.SaveAsync();
-                    return Redirect("/Arac/Index/" + musteri.AracId);
+                    TempData["Mesaj"] = "Talebini aldık. En kısa sürede sana ulaşacağız.";
+                    return RedirectToAction(nameof(Index), new { id = talep.AracId });
                 }
                 catch (Exception)
                 {
-                    ModelState.AddModelError("", "Hata Oluştu");
+                    ModelState.AddModelError("", "Talep gönderilemedi, biraz sonra yeniden dene.");
                 }
             }
-            return View();
+            ViewBag.BilgiTalebi = talep;
+            return View(nameof(Index), arac);
         }
     }
 }
