@@ -1,6 +1,6 @@
 ﻿@model HomePageViewModel
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Anasayfa";
 }
 <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
 
@@ -26,9 +26,8 @@
     </button>
 </div>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mt-4">
+    <h1 class="display-6">Öne çıkan araçlar</h1>
 </div>
 
 <div class="container px-4 px-lg-5 mt-5">
@@ -45,7 +44,7 @@
                             <!-- Product name-->
                             <h5 class="fw-bolder">@item.Marka.Adi @item.Modeli @item.KasaTipi</h5>
                             <!-- Product price-->
-                            @item.Fiyati ₺
+                            @item.Fiyati.ToTl()
                         </div>
                     </div>
                     <!-- Product actions-->

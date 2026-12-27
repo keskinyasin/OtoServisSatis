@@ -6,6 +6,11 @@
 
 <h1>Araçlar</h1>
 
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-warning">@mesaj</div>
+}
+
 <p>
     <a class="btn btn-outline-primary" asp-action="Create">Yeni Ekle</a>
 </p>

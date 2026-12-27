@@ -31,6 +31,12 @@ namespace OtoServisSatis.WebUI.Utils
             }
             await users.SaveAsync();
 
+            // Boş veritabanına örnek kayıt ekler (yalnızca appsettings.Development.json içinde açık).
+            if (configuration.GetValue<bool>("SampleData"))
+            {
+                await SampleData.AddAsync(services);
+            }
+
             // İlk yönetici koddan değil, User Secrets içindeki AdminSeed bölümünden gelir.
             var email = configuration["AdminSeed:Email"];
             var password = configuration["AdminSeed:Password"];

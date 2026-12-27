@@ -13,11 +13,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     {
         private readonly ICarService _service;
         private readonly IService<Marka> _serviceMarka;
+        private readonly IService<Musteri> _serviceMusteri;
 
-        public CarsController(ICarService service, IService<Marka> serviceMarka)
+        public CarsController(ICarService service, IService<Marka> serviceMarka, IService<Musteri> serviceMusteri)
         {
             _service = service;
             _serviceMarka = serviceMarka;
+            _serviceMusteri = serviceMusteri;
         }
 
         // GET: CarsController
@@ -124,13 +126,19 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             try
             {
+                // Araç silinince müşteri kaydı kalır, yalnızca araç bağlantısı kaldırılır.
+                foreach (var musteri in await _serviceMusteri.GetAllAsync(m => m.AracId == id))
+                {
+                    musteri.AracId = null;
+                }
                 _service.Delete(arac);
                 await _service.SaveAsync();
                 return RedirectToAction(nameof(Index));
             }
             catch
             {
-                return View();
+                TempData["Mesaj"] = "Araç silinemedi. Satış kaydı olan araçlar silinemez.";
+                return RedirectToAction(nameof(Index));
             }
         }
     }
