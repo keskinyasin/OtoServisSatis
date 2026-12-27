@@ -173,7 +173,7 @@ namespace OtoServisSatis.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("AracId")
+                    b.Property<int?>("AracId")
                         .HasColumnType("int");
 
                     b.Property<string>("Email")
@@ -372,9 +372,7 @@ namespace OtoServisSatis.Data.Migrations
                 {
                     b.HasOne("OtoServisSatis.Entities.Arac", "Arac")
                         .WithMany()
-                        .HasForeignKey("AracId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AracId");
 
                     b.Navigation("Arac");
                 });
