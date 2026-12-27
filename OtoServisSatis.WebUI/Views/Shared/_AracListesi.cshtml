@@ -1,0 +1,17 @@
+﻿@model IEnumerable<Arac>
+
+<div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4">
+    @foreach (var arac in Model)
+    {
+        <div class="col">
+            <a class="arac-kart" asp-area="" asp-controller="Arac" asp-action="Index" asp-route-id="@arac.Id">
+                <img src="/Img/Cars/@arac.Resim1" alt="@arac.Marka?.Adi @arac.Modeli, @arac.Renk" loading="lazy" />
+                <div class="icerik">
+                    <h3>@arac.Marka?.Adi @arac.Modeli</h3>
+                    <p class="bilgi">@arac.ModelYili, @arac.KasaTipi, @arac.Renk</p>
+                    <span class="fiyat">@arac.Fiyati.ToTl()</span>
+                </div>
+            </a>
+        </div>
+    }
+</div>

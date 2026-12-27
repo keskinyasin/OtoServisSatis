@@ -1,58 +1,58 @@
 ﻿@model Arac
 @{
-    ViewData["Title"] = Model.Marka.Adi + " " + Model.Modeli + " " + Model.KasaTipi;
+    ViewData["Title"] = $"{Model.Marka?.Adi} {Model.Modeli}";
     var resimler = new[] { Model.Resim1, Model.Resim2, Model.Resim3 }.Where(r => !string.IsNullOrEmpty(r)).ToList();
+    var talep = ViewBag.BilgiTalebi as BilgiTalebiViewModel ?? new BilgiTalebiViewModel { AracId = Model.Id };
 }
 
-<section class="py-5">
-    <div class="container px-4 px-lg-5 my-5">
-        <div class="row gx-4 gx-lg-5 align-items-center">
-            <div class="col-md-6">
-                <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        @for (var i = 0; i < resimler.Count; i++)
-                        {
-                            <div class="carousel-item @(i == 0 ? "active" : "")">
-                                <img src="/Img/Cars/@resimler[i]" class="d-block w-100" alt="@ViewData["Title"]">
-                            </div>
-                        }
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-7">
+        <div id="aracResimleri" class="carousel slide">
+            <div class="carousel-inner rounded">
+                @for (var i = 0; i < resimler.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="/Img/Cars/@resimler[i]" class="d-block w-100" alt="@ViewData["Title"], resim @(i + 1)" />
                     </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Previous</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Next</span>
-                    </button>
-                </div>
-                
+                }
             </div>
-            <div class="col-md-6">
-                <div class="small mb-1"></div>
-                <h1 class="display-5 fw-bolder">@ViewData["Title"]</h1>
-                <div class="fs-5">                  
-                    <span>Fiyatı: @Model.Fiyati.ToTl()</span>
-                </div>
-                <div class="fs-5">
-                    <span>Renk: @Model.Renk</span>
-                </div>
-                <div class="fs-5">
-                    <span>Model Yılı: @Model.ModelYili</span>
-                </div>
-                <p class="lead">
-                    @Model.Notlar
-                </p>
-                <div class="d-flex">
-                    <!-- Button trigger modal -->
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                        Bilgi Al
-                    </button>
-                </div>
-            </div>
+            @if (resimler.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#aracResimleri" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Önceki</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#aracResimleri" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Sonraki</span>
+                </button>
+            }
         </div>
     </div>
-</section>
+    <div class="col-lg-5">
+        <h1 class="mb-1">@ViewData["Title"]</h1>
+        <p class="fiyat-buyuk mb-3">@Model.Fiyati.ToTl()</p>
+        <dl class="ozellik mb-3">
+            <div><dt>Model yılı</dt><dd>@Model.ModelYili</dd></div>
+            <div><dt>Kasa tipi</dt><dd>@Model.KasaTipi</dd></div>
+            <div><dt>Renk</dt><dd>@Model.Renk</dd></div>
+            <div><dt>Durum</dt><dd>@(Model.SatistaMi ? "Satışta" : "Satıldı")</dd></div>
+        </dl>
+        <p>@Model.Notlar</p>
+        @if (Model.SatistaMi)
+        {
+            <a class="btn btn-levha" href="#bilgi-al">Bilgi al</a>
+        }
+        else
+        {
+            <a class="btn btn-levha" asp-action="List">Satıştaki araçlara bak</a>
+        }
+    </div>
+</div>
 
-<!-- Modal -->
-<partial name="Musteri" model="null" />
+@if (Model.SatistaMi)
+{
+    <partial name="_BilgiTalebi" model="talep" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

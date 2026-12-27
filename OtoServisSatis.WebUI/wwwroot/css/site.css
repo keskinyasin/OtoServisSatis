@@ -1,22 +1,60 @@
-html {
-  font-size: 14px;
+﻿/* Tekerya: yol levhası sarısı ve asfalt tonları */
+:root {
+  --asfalt: #1c2529;
+  --asfalt-acik: #55636a;
+  --levha: #f7b500;
+  --zemin: #f3f5f5;
+  --cizgi: #d9dfe1;
+  --baslik: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+html { position: relative; min-height: 100%; }
 
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--zemin);
+  color: var(--asfalt);
 }
+
+h1, h2, h3, .h2, .h3, .h4, .marka { font-family: var(--baslik); font-weight: 700; }
+a { color: #1d5c74; }
+
+.ust-menu { background: var(--asfalt); }
+.ust-menu .nav-link { color: #dfe5e7; }
+.ust-menu .nav-link:hover, .ust-menu .nav-link:focus { color: var(--levha); }
+.marka { color: #fff; font-size: 1.6rem; text-decoration: none; }
+.marka:hover { color: #fff; }
+.marka span { color: var(--levha); }
+
+.btn-levha { background: var(--levha); border-color: var(--levha); color: var(--asfalt); font-weight: 600; }
+.btn-levha:hover, .btn-levha:focus { background: #dea300; border-color: #dea300; color: var(--asfalt); }
+
+/* Yol şeridi: başlık bölümlerini ayırır */
+.serit { height: 6px; background: repeating-linear-gradient(90deg, var(--levha) 0 48px, transparent 48px 84px); }
+
+.vitrin { background: var(--asfalt); color: #fff; }
+.vitrin .carousel-item img { height: clamp(180px, 23vw, 380px); object-fit: cover; }
+.vitrin-yazi { padding-top: 1.5rem; padding-bottom: 1.75rem; }
+.vitrin-yazi h1, .vitrin-yazi h2 { font-size: clamp(1.7rem, 4vw, 2.8rem); margin-bottom: .25rem; }
+
+.arac-kart { display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--cizgi); border-radius: 6px; overflow: hidden; color: inherit; text-decoration: none; }
+.arac-kart:hover, .arac-kart:focus-visible { border-color: var(--asfalt); color: inherit; }
+.arac-kart img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #d5dde3; }
+.arac-kart .icerik { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+.arac-kart h3 { font-size: 1.2rem; margin: 0; }
+.arac-kart .bilgi { color: var(--asfalt-acik); margin: .15rem 0 .9rem; }
+.arac-kart .fiyat { margin-top: auto; font-family: var(--baslik); font-size: 1.35rem; font-weight: 700; }
+
+.kutu { background: #fff; border: 1px solid var(--cizgi); border-radius: 6px; padding: 1.5rem; }
+.fiyat-buyuk { font-family: var(--baslik); font-size: 2rem; font-weight: 700; }
+.ozellik { margin: 0; }
+.ozellik div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--cizgi); }
+.ozellik dt { font-weight: 400; color: var(--asfalt-acik); }
+.ozellik dd { margin: 0; font-weight: 600; text-align: right; }
+
+.alt-bilgi { margin-top: auto; background: var(--asfalt); color: #c5ced2; }
+.alt-bilgi a { color: #fff; }
+
+:focus-visible { outline: 3px solid var(--levha); outline-offset: 2px; }

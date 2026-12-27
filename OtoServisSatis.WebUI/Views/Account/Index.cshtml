@@ -1,7 +1,19 @@
-﻿
+﻿@model Kullanici
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Hesabım";
 }
 
-<h1>Index</h1>
-
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="kutu">
+            <h1 class="h3 mb-3">Merhaba @Model.Adi</h1>
+            <dl class="ozellik mb-4">
+                <div><dt>Ad soyad</dt><dd>@Model.Adi @Model.Soyadi</dd></div>
+                <div><dt>E-posta</dt><dd>@Model.Email</dd></div>
+                <div><dt>Telefon</dt><dd>@(string.IsNullOrEmpty(Model.Telefon) ? "Eklenmemiş" : Model.Telefon)</dd></div>
+                <div><dt>Üyelik tarihi</dt><dd>@Model.EklenmeTarihi?.ToString("dd.MM.yyyy")</dd></div>
+            </dl>
+            <a class="btn btn-levha" asp-controller="Arac" asp-action="List">Araçlara bak</a>
+        </div>
+    </div>
+</div>

@@ -3,65 +3,62 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - OtoServisSatis.WebUI</title>
+    <title>@ViewData["Title"] - Tekerya</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/OtoServisSatis.WebUI.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">OtoServisSatis.WebUI</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="ust-menu">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="marka me-4" asp-area="" asp-controller="Home" asp-action="Index">Teker<span>ya</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ustMenu" aria-controls="ustMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Anasayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Arac" asp-action="List">Tüm Araçlarımız</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="ustMenu">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Arac" asp-action="List">Araçlar</a></li>
                     </ul>
-                </div>
-                <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search" asp-action="Ara" asp-controller="Arac" method="get">
-                    <input name="q" type="search" class="form-control form-control-dark text-bg-dark" placeholder="Ara" aria-label="Search">
-                </form>
-                
-                <div class="text-end">
-                    @if (Context.User.Identity.IsAuthenticated)
-                    {
-                        if (Context.User.HasClaim("Role", "Admin"))
+                    <form class="my-2 my-lg-0 me-lg-3" role="search" asp-area="" asp-controller="Arac" asp-action="Ara" method="get">
+                        <input name="q" type="search" class="form-control" placeholder="Marka, model, kasa tipi" aria-label="Araç ara" value="@ViewData["Arama"]" />
+                    </form>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Context.User.Identity?.IsAuthenticated == true)
                         {
-                            <a href="/Admin" class="btn btn-dark me-2">Yönetim Paneli</a>
+                            if (Context.User.HasClaim("Role", "Admin"))
+                            {
+                                <a href="/Admin" class="btn btn-levha">Yönetim Paneli</a>
+                            }
+                            <a asp-area="" asp-controller="Account" asp-action="Index" class="btn btn-outline-light">Hesabım</a>
+                            <a asp-area="" asp-controller="Account" asp-action="Logout" class="btn btn-outline-light">Çıkış</a>
                         }
-                        <a asp-controller="Account" asp-action="Index" class="btn btn-primary me-2">Hesabım</a>
-                        <a asp-controller="Account" asp-action="Logout" class="btn btn-primary">Oturumu Kapat</a>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary me-2">Giriş</a>
-                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Kaydol</a>
-                    }
+                        else
+                        {
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-light">Giriş</a>
+                            <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-levha">Kaydol</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2024 - OtoServisSatis.WebUI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @await RenderSectionAsync("Vitrin", required: false)
+
+    <main class="container py-4 py-lg-5">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-info" role="status">@mesaj</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="alt-bilgi">
+        <div class="serit"></div>
+        <div class="container py-4 d-flex flex-wrap justify-content-between gap-2">
+            <span>Tekerya, kurmaca bir oto galeri ve servis. Bu site bir demo projesidir.</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

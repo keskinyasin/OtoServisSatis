@@ -44,6 +44,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                     var rol = _serviceRole.Get(r=>r.Id == account.RolId);
                     var claims = new List<Claim>()
                     {
+                        new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()),
                         new Claim(ClaimTypes.Name, account.Adi),
                         
                     };

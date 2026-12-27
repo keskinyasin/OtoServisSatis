@@ -1,11 +1,9 @@
-﻿
-@{
-    ViewData["Title"] = "Erişim Engellendi";
+﻿@{
+    ViewData["Title"] = "Erişim engellendi";
 }
 
-<h1>Erişim Engellendi</h1>
-
-<p>
-    Bu ekrana erişiminiz bulunmamaktadır!
-</p>
-
+<div class="kutu">
+    <h1 class="h2 mb-3">Bu sayfaya erişimin yok</h1>
+    <p>Yönetim sayfalarını yalnızca yönetici hesapları görebilir. Yöneticiysen önce çıkış yapıp yönetici hesabınla gir.</p>
+    <a class="btn btn-levha" asp-controller="Home" asp-action="Index">Anasayfaya dön</a>
+</div>
