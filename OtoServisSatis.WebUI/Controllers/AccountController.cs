@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
@@ -12,11 +13,13 @@ namespace OtoServisSatis.WebUI.Controllers
     {
         private readonly IService<Kullanici> _service;
         private readonly IService<Rol> _serviceRol;
+        private readonly IPasswordHasher<Kullanici> _hasher;
 
-        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol)
+        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher)
         {
             _service = service;
             _serviceRol = serviceRol;
+            _hasher = hasher;
         }
         [Authorize(Policy = "CustomerPolicy")]
         public IActionResult Index()
@@ -35,12 +38,19 @@ namespace OtoServisSatis.WebUI.Controllers
                 try
                 {
                     var rol = await _serviceRol.GetAsync(r=>r.Adi == "Customer");
-                    if (rol != null)
+                    if (rol == null)
                     {
                         ModelState.AddModelError("","Kayıt Başarısız!");
+                        return View(kullanici);
+                    }
+                    if (await _service.GetAsync(k => k.Email == kullanici.Email) != null)
+                    {
+                        ModelState.AddModelError("","Bu e-posta ile kayıtlı bir üye var!");
+                        return View(kullanici);
                     }
                     kullanici.RolId = rol.Id;
                     kullanici.AktifMi = true;
+                    kullanici.Sifre = _hasher.HashPassword(kullanici, kullanici.Sifre);
                     await _service.AddAsync(kullanici);
                     await _service.SaveAsync();
                     return RedirectToAction(nameof(Index));
@@ -61,8 +71,8 @@ namespace OtoServisSatis.WebUI.Controllers
         {
             try
             {
-                var account = await _service.GetAsync(k => k.Email == customerViewModel.Email && k.Sifre == customerViewModel.Sifre && k.AktifMi == true);
-                if (account == null)
+                var account = await _service.GetAsync(k => k.Email == customerViewModel.Email && k.AktifMi);
+                if (account == null || _hasher.VerifyHashedPassword(account, account.Sifre, customerViewModel.Sifre) == PasswordVerificationResult.Failed)
                 {
                     ModelState.AddModelError("", "Giriş Başarısız!");                    
                 }
@@ -81,7 +91,7 @@ namespace OtoServisSatis.WebUI.Controllers
                     var userIdentity = new ClaimsIdentity(claims,"Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
                     await HttpContext.SignInAsync(principal);
-                    if (rol.Adi == "Admin")
+                    if (rol?.Adi == "Admin")
                     {
                        return Redirect("/Admin");
                     }

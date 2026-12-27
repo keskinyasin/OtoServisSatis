@@ -23,6 +23,11 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var model = await _service.GetAllAsync();
+            var araclar = await _serviceArac.GetAllAsync();
+            foreach (var musteri in model)
+            {
+                musteri.Arac = araclar.FirstOrDefault(a => a.Id == musteri.AracId);
+            }
             return View(model);
         }
 

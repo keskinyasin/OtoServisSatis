@@ -12,10 +12,10 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     public class SalesController : Controller
     {
         private readonly IService<Satis> _service;
-        private readonly IService<Arac> _serviceArac;
+        private readonly ICarService _serviceArac;
         private readonly IService<Musteri> _serviceMusteri;
 
-        public SalesController(IService<Satis> service, IService<Arac> serviceArac, IService<Musteri> serviceMusteri)
+        public SalesController(IService<Satis> service, ICarService serviceArac, IService<Musteri> serviceMusteri)
         {
             _service = service;
             _serviceArac = serviceArac;
@@ -26,6 +26,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var model = await _service.GetAllAsync();
+            var araclar = await _serviceArac.GetAllAsync();
+            var musteriler = await _serviceMusteri.GetAllAsync();
+            foreach (var satis in model)
+            {
+                satis.Arac = araclar.FirstOrDefault(a => a.Id == satis.AracId);
+                satis.Musteri = musteriler.FirstOrDefault(m => m.Id == satis.MusteriId);
+            }
             return View(model);
         }
 
@@ -38,8 +45,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         // GET: SalesController/Create
         public async Task<IActionResult> Create()
         {
-            ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(),"Id", "Modeli");
-            ViewBag.MusteriId = new SelectList(await _serviceMusteri.GetAllAsync(), "Id", "Adi");
+            await ListeleriDoldurAsync();
             return View();
         }
 
@@ -52,26 +58,34 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             {
                 try
                 {
-                    await _service.AddAsync(satis);
-                    await _service.SaveAsync();
-                    return RedirectToAction(nameof(Index));
+                    var arac = await _serviceArac.FindAsync(satis.AracId);
+                    if (arac is null || !arac.SatistaMi)
+                    {
+                        ModelState.AddModelError("", "Bu araç satışta değil!");
+                    }
+                    else
+                    {
+                        // Satış ve araç durumu aynı anda kaydedilir.
+                        arac.SatistaMi = false;
+                        await _service.AddAsync(satis);
+                        await _service.SaveAsync();
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch
                 {
                     ModelState.AddModelError("","Hata Oluştu!");
                 }
             }
-            ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
-            ViewBag.MusteriId = new SelectList(await _serviceMusteri.GetAllAsync(), "Id", "Adi");
+            await ListeleriDoldurAsync();
             return View(satis);
         }
 
         // GET: SalesController/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
-            ViewBag.MusteriId = new SelectList(await _serviceMusteri.GetAllAsync(), "Id", "Adi");
             var model = await _service.FindAsync(id);
+            await ListeleriDoldurAsync(model?.AracId);
             return View(model);
         }
 
@@ -84,17 +98,42 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             {
                 try
                 {
-                    _service.Update(satis);
-                    await _service.SaveAsync();
-                    return RedirectToAction(nameof(Index));
+                    var kayit = await _service.FindAsync(id);
+                    var yeniArac = await _serviceArac.FindAsync(satis.AracId);
+                    if (kayit is null || yeniArac is null)
+                    {
+                        return NotFound();
+                    }
+                    if (kayit.AracId != satis.AracId && !yeniArac.SatistaMi)
+                    {
+                        ModelState.AddModelError("", "Bu araç satışta değil!");
+                    }
+                    else
+                    {
+                        // Araç değiştiyse eskisi yeniden satışa çıkar.
+                        if (kayit.AracId != satis.AracId)
+                        {
+                            var eskiArac = await _serviceArac.FindAsync(kayit.AracId);
+                            if (eskiArac is not null)
+                            {
+                                eskiArac.SatistaMi = true;
+                            }
+                        }
+                        yeniArac.SatistaMi = false;
+                        kayit.AracId = satis.AracId;
+                        kayit.MusteriId = satis.MusteriId;
+                        kayit.SatisFiyati = satis.SatisFiyati;
+                        kayit.SatisTarihi = satis.SatisTarihi;
+                        await _service.SaveAsync();
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
                 catch
                 {
                     ModelState.AddModelError("","Hata Oluştu!");
                 }
             }
-            ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
-            ViewBag.MusteriId = new SelectList(await _serviceMusteri.GetAllAsync(), "Id", "Adi");
+            await ListeleriDoldurAsync(satis.AracId);
             return View(satis);
         }
 
@@ -108,18 +147,32 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         // POST: SalesController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, Satis satis)
+        public async Task<IActionResult> Delete(int id, Satis satis)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(satis);
-                _service.Save();
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            catch
+
+            // Satış iptal edilince araç yeniden satışa çıkar.
+            var arac = await _serviceArac.FindAsync(kayit.AracId);
+            if (arac is not null)
             {
-                return View();
+                arac.SatistaMi = true;
             }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Satıştaki araçları (düzenlemede satılan aracı da) ve müşterileri listeler.
+        private async Task ListeleriDoldurAsync(int? seciliAracId = null)
+        {
+            var araclar = await _serviceArac.GetCustomCarList(a => a.SatistaMi || a.Id == seciliAracId);
+            var musteriler = await _serviceMusteri.GetAllAsync();
+            ViewBag.AracId = new SelectList(araclar.Select(a => new { a.Id, Ad = $"{a.Marka?.Adi} {a.Modeli} ({a.ModelYili})" }), "Id", "Ad");
+            ViewBag.MusteriId = new SelectList(musteriler.Select(m => new { m.Id, Ad = $"{m.Adi} {m.Soyadi}" }), "Id", "Ad");
         }
     }
 }

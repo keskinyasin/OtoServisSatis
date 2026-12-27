@@ -22,7 +22,8 @@ namespace OtoServisSatis.Entities
         public string? Telefon { get; set; }
         [StringLength(50)]
         public string? KullaniciAdi { get; set; }
-        [StringLength(50), Required(ErrorMessage = "{0} boş bırakılamaz!")]
+        // Şifrenin kendisi değil hash'i saklanır, hash 50 karakterden uzundur.
+        [Display(Name = "Şifre"), StringLength(200), DataType(DataType.Password), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Sifre {  get; set; }
         public bool AktifMi { get; set; }
         [Display(Name ="Eklenme Tarihi"),ScaffoldColumn(false)]

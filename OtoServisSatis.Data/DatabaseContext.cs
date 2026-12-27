@@ -18,11 +18,10 @@ namespace OtoServisSatis.Data
         public DbSet<Satis> Satislar { get; set; }
         public DbSet<Servis> Servisler { get; set; }
         public DbSet<Slider> Sliders { get; set; }
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer(@"Server=DESKTOP-VNVHEL5;Database=OtoServisSatış;Trusted_Connection=True;TrustServerCertificate=True");
-            base.OnConfiguring(optionsBuilder);
         }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             //Fluent API (Genellikle bir nesnenin veya işlemin özelliklerini veya ayarlarını zincirleme(method chaining)
@@ -40,21 +39,6 @@ namespace OtoServisSatis.Data
             modelBuilder.Entity<Rol>().HasData(new Rol{
                 Id = 1,
                 Adi = "Admin"
-            });
-            modelBuilder.Entity<Kullanici>().HasData(new Kullanici
-            {
-                Id = 1,
-                Adi = "Admin",
-                AktifMi = true,
-                EklenmeTarihi = new DateTime(2024, 11, 17, 12, 31, 15, 855, DateTimeKind.Local).AddTicks(4766),
-                Email = "admin@otoservissatis.tc",
-                KullaniciAdi = "admin",
-                Sifre = "123456",
-                //Rol = new Rol { Id = 1},
-                RolId = 1,
-                Soyadi = "admin",
-                Telefon = "03122569354",
-                UserGuid = new Guid("51bb2428-76cf-4438-899e-e317f0e9b68a")
             });
             base.OnModelCreating(modelBuilder);
         }

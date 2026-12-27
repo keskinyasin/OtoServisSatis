@@ -27,7 +27,7 @@ namespace OtoServisSatis.Entities
         public string? Telefon { get; set; }
         public string? Notlar { get; set; }
         [Display(Name = "Araç")]
-        public int AracId { get; set; }
+        public int? AracId { get; set; }
         [Display(Name = "Araç")]
         public virtual Arac? Arac { get; set; }
     }

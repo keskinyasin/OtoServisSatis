@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,11 +14,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     {
         private readonly IUserService _service;
         private readonly IService<Rol> _serviceRol;
+        private readonly IPasswordHasher<Kullanici> _hasher;
 
-        public UsersController(IUserService service, IService<Rol> serviceRol)
+        public UsersController(IUserService service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher)
         {
             _service = service;
             _serviceRol = serviceRol;
+            _hasher = hasher;
         }
 
         // GET: UsersController
@@ -49,6 +52,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             {
                 try
                 {
+                    kullanici.Sifre = _hasher.HashPassword(kullanici, kullanici.Sifre);
                     await _service.AddAsync(kullanici);
                     await _service.SaveAsync();
                     return RedirectToAction(nameof(Index));
@@ -76,10 +80,16 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, Kullanici kullanici)
         {
+            // Şifre alanı boş bırakılırsa mevcut şifre korunur.
+            ModelState.Remove(nameof(Kullanici.Sifre));
             if (ModelState.IsValid)
             {
                 try
                 {
+                    var current = (await _service.GetCustomList(k => k.Id == kullanici.Id)).First();
+                    kullanici.Sifre = string.IsNullOrEmpty(kullanici.Sifre)
+                        ? current.Sifre
+                        : _hasher.HashPassword(kullanici, kullanici.Sifre);
                     _service.Update(kullanici);
                     await _service.SaveAsync();
                     return RedirectToAction(nameof(Index));
