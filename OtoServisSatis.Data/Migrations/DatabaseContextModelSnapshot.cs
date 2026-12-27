@@ -17,7 +17,7 @@ namespace OtoServisSatis.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.16")
+                .HasAnnotation("ProductVersion", "8.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -116,8 +116,8 @@ namespace OtoServisSatis.Data.Migrations
 
                     b.Property<string>("Sifre")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Soyadi")
                         .IsRequired()
@@ -136,22 +136,6 @@ namespace OtoServisSatis.Data.Migrations
                     b.HasIndex("RolId");
 
                     b.ToTable("Kullanicilar");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Adi = "Admin",
-                            AktifMi = true,
-                            EklenmeTarihi = new DateTime(2024, 11, 17, 12, 31, 15, 855, DateTimeKind.Local).AddTicks(4766),
-                            Email = "admin@otoservissatis.tc",
-                            KullaniciAdi = "admin",
-                            RolId = 1,
-                            Sifre = "123456",
-                            Soyadi = "admin",
-                            Telefon = "03122569354",
-                            UserGuid = new Guid("51bb2428-76cf-4438-899e-e317f0e9b68a")
-                        });
                 });
 
             modelBuilder.Entity("OtoServisSatis.Entities.Marka", b =>
