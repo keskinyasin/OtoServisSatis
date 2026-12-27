@@ -2,18 +2,28 @@
 {
     public class FileHelper
     {
-        public static async Task<string> FileLoaderAsync(IFormFile formFile, string filePath="/Img/")
-        {
-            var fileName = "";
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
 
-            if (formFile != null && formFile.Length > 0) 
+        public static async Task<string> FileLoaderAsync(IFormFile? formFile, string filePath = "/Img/")
+        {
+            if (formFile is null || formFile.Length == 0)
             {
-                fileName = formFile.FileName;
-                string directory = Directory.GetCurrentDirectory() + "/wwwroot/"+filePath+fileName;
-                using var stream = new FileStream(directory,FileMode.Create);
-                await formFile.CopyToAsync(stream);
+                return "";
             }
 
+            var extension = Path.GetExtension(formFile.FileName).ToLowerInvariant();
+            if (!AllowedExtensions.Contains(extension))
+            {
+                throw new InvalidOperationException("Yalnızca resim dosyası yüklenebilir.");
+            }
+
+            var folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filePath.Trim('/'));
+            Directory.CreateDirectory(folder);
+
+            // Aynı adlı iki resim birbirinin üzerine yazılmasın diye benzersiz ad verilir.
+            var fileName = $"{Guid.NewGuid():N}{extension}";
+            using var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create);
+            await formFile.CopyToAsync(stream);
             return fileName;
         }
     }

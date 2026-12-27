@@ -1,7 +1,112 @@
-﻿
+﻿@model AdminHomeViewModel
 @{
-    ViewData["Title"] = "Admin Ana Ekranı";
+    ViewData["Title"] = "Yönetim Paneli";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
 }
 
-<h1>ADMİN ANA EKRANI</h1>
+<h1 class="mt-4 mb-4">Yönetim Paneli</h1>
 
+<div class="row">
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-primary text-white mb-4">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.SatistakiArac</div>
+                Satıştaki araç
+            </div>
+            <a class="card-footer small text-white" href="/Admin/Cars">Listeyi aç</a>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-success text-white mb-4">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.BuAykiSatis</div>
+                Bu ayki satış (@Model.BuAykiCiro.ToString("N0", tr) TL)
+            </div>
+            <a class="card-footer small text-white" href="/Admin/Sales">Listeyi aç</a>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-danger text-white mb-4">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.ServistekiArac</div>
+                Serviste bekleyen araç
+            </div>
+            <a class="card-footer small text-white" href="/Admin/Services">Listeyi aç</a>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-secondary text-white mb-4">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.Musteri</div>
+                Kayıtlı müşteri
+            </div>
+            <a class="card-footer small text-white" href="/Admin/Customers">Listeyi aç</a>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <a class="btn btn-outline-primary me-2 mb-2" href="/Admin/Cars/Create">Araç ekle</a>
+    <a class="btn btn-outline-primary me-2 mb-2" href="/Admin/Customers/Create">Müşteri ekle</a>
+    <a class="btn btn-outline-primary me-2 mb-2" href="/Admin/Sales/Create">Satış gir</a>
+    <a class="btn btn-outline-primary mb-2" href="/Admin/Services/Create">Servis kaydı aç</a>
+</div>
+
+<div class="row">
+    <div class="col-xl-6">
+        <div class="card mb-4">
+            <div class="card-header">Son satışlar</div>
+            <div class="card-body table-responsive">
+                @if (Model.SonSatislar.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz satış kaydı yok.</p>
+                }
+                else
+                {
+                    <table class="table mb-0">
+                        <thead><tr><th>Tarih</th><th>Araç</th><th>Müşteri</th><th class="text-end">Fiyat</th></tr></thead>
+                        <tbody>
+                        @foreach (var satis in Model.SonSatislar)
+                        {
+                            <tr>
+                                <td>@satis.SatisTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@satis.Arac?.Marka?.Adi @satis.Arac?.Modeli</td>
+                                <td>@satis.Musteri?.Adi @satis.Musteri?.Soyadi</td>
+                                <td class="text-end">@satis.SatisFiyati.ToString("N0", tr) TL</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card mb-4">
+            <div class="card-header">Son servis kayıtları</div>
+            <div class="card-body table-responsive">
+                @if (Model.SonServisler.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz servis kaydı yok.</p>
+                }
+                else
+                {
+                    <table class="table mb-0">
+                        <thead><tr><th>Geliş</th><th>Plaka</th><th>Araç</th><th>Sorun</th></tr></thead>
+                        <tbody>
+                        @foreach (var servis in Model.SonServisler)
+                        {
+                            <tr>
+                                <td>@servis.ServiseGelisTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@servis.AracPlaka</td>
+                                <td>@servis.Marka @servis.Model</td>
+                                <td>@servis.AracSorunu</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
