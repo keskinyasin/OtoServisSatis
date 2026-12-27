@@ -30,8 +30,33 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             return View(randevular.OrderBy(r => r.Durum != RandevuDurumu.Bekliyor).ThenBy(r => r.Tarih).ToList());
         }
 
-        // TODO: Onayla
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> Onayla(int id) => DurumuDegistirAsync(id, RandevuDurumu.Onaylandi, "Randevu onaylandı.");
 
-        // TODO: Reddet
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> Reddet(int id) => DurumuDegistirAsync(id, RandevuDurumu.Reddedildi, "Randevu reddedildi, saat yeniden boşa çıktı.");
+
+        private async Task<IActionResult> DurumuDegistirAsync(int id, RandevuDurumu yeniDurum, string mesaj)
+        {
+            var randevu = await _service.FindAsync(id);
+            if (randevu is null)
+            {
+                return NotFound();
+            }
+
+            // Sonuçlanmış bir randevu ikinci kez değiştirilemez.
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+            {
+                TempData["Mesaj"] = "Bu randevu daha önce sonuçlandırılmış.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            randevu.Durum = yeniDurum;
+            await _service.SaveAsync();
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
