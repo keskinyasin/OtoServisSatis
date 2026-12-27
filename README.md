@@ -1,127 +1,100 @@
-# OtoServisSatis6
+# Tekerya: car dealership and service management
 
-## Automobile Service and Sales Management Platform
+> **Türkçe özet:** Tekerya, kurmaca bir oto galeri ve servis için geliştirilmiş bir ASP.NET Core MVC uygulamasıdır. Ziyaretçiler araçlara bakıp bilgi ister, üyeler servis randevusu alır. Yönetici araçları, müşterileri, satışları, servis kayıtlarını ve randevuları panelden yönetir.
 
-A comprehensive digital solution designed to streamline automotive service scheduling, sales management, and reporting operations. This platform brings together service and sales processes on a single, unified platform to enhance operational efficiency for businesses while providing convenience and quick access for customers.
+A web application for a fictional car dealership with its own repair shop. Visitors browse cars and ask about them, members book service appointments, and staff run everything from an admin panel. The interface is in Turkish.
 
-## 📋 Project Overview
+![Home page with a banner and featured cars](docs/images/anasayfa.png)
 
-OtoServisSatis is an enterprise-grade web application built with modern technologies and industry-standard architectural patterns. It enables service centers and automotive dealerships to manage their operations effectively through an intuitive, user-friendly interface.
+## Features
 
-## ✨ Key Features
+**Public site**
 
-- **Service Appointment Management**: Customers can easily book and manage service appointments
-- **Sales Process Management**: Streamlined vehicle sales tracking and management
-- **Comprehensive Reporting**: Advanced reporting and analytics capabilities
-- **User-Friendly Interface**: Responsive and intuitive design for all user types
-- **Modular Architecture**: Scalable and maintainable codebase structure
+- Car listing, search and detail pages
+- Inquiry form for each car
+- Member registration and login
+- Service appointments: members pick a day and hour, then follow the status on their account page
 
-## 🏗️ Architecture
+**Admin panel**
 
-The project implements a **Layered Architecture** pattern combined with the **MVC (Model-View-Controller)** framework, ensuring:
+- Dashboard with cars for sale, monthly sales, open service jobs and recent records
+- Management of cars, brands, customers, sales, service records, sliders, users and roles
+- Approve or reject appointment requests
+- Search across cars, customers and license plates
 
-- **Modularity**: Clear separation of concerns across different layers
-- **Maintainability**: Easy to understand and modify components
-- **Scalability**: Simple to extend functionality as requirements grow
-- **Testability**: Well-defined boundaries for unit and integration testing
+| Admin dashboard | Appointments |
+| --- | --- |
+| ![Admin dashboard](docs/images/panel.png) | ![Appointment list](docs/images/randevular.png) |
 
-## 🛠️ Technology Stack
+## Business rules
 
-### Backend
-- **ASP.NET Core**: Modern, high-performance framework for building robust server-side applications
-- **Entity Framework**: Powerful ORM for efficient database operations and LINQ support
-- **SQL Server**: Enterprise-grade relational database for secure and fast data storage
+- Selling a car takes it off sale in the same `SaveChanges` call. A sold car cannot be sold twice.
+- Deleting a sale puts the car back on sale.
+- An hour can hold one appointment. Rejecting a request frees that hour again.
+- Appointments cannot be on Sundays, in the past or more than three months ahead.
+- A decided appointment cannot be changed again.
 
-### Frontend
-- **HTML5**: Semantic markup for modern web standards
-- **CSS3**: Advanced styling for professional appearance
-- **JavaScript & jQuery**: Interactive client-side functionality
-- **Bootstrap**: Responsive design framework ensuring optimal display across all devices
+## Tech stack
 
-## 🎯 Objectives
+- .NET 8, ASP.NET Core MVC with Razor views
+- Entity Framework Core 8 and SQL Server
+- Cookie authentication with role-based policies, hashed passwords
+- Bootstrap 5
+- xUnit
 
-- **Digitalize Operations**: Transform automotive service and sales processes into digital workflows
-- **Boost Efficiency**: Increase operational productivity for service centers and dealerships
-- **Enhance Customer Experience**: Provide customers with convenient and rapid access to services
-- **Optimize Management**: Simplify scheduling, inventory, and reporting processes
+## Architecture
 
-## 📦 Project Structure
+| Project | Responsibility |
+| --- | --- |
+| `OtoServisSatis.Entities` | Entity classes |
+| `OtoServisSatis.Data` | `DbContext`, repositories, migrations |
+| `OtoServisSatis.Service` | Service layer between controllers and repositories |
+| `OtoServisSatis.WebUI` | Controllers, views, admin area |
+| `OtoServisSatis.Tests` | Tests for the sales and appointment rules |
 
-```
-OtoServisSatis6/
-├── Backend/
-│   ├── Models/
-│   ├── ViewModels/
-│   ├── Controllers/
-│   ├── Services/
-│   ├── Data/
-│   └── ...
-├── Frontend/
-│   ├── Views/
-│   ├── Content/
-│   │   ├── css/
-│   │   └── js/
-│   └── ...
-└── README.md
-```
+## Run it locally
 
-## 🚀 Getting Started
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and SQL Server LocalDB, which comes with Visual Studio.
 
-### Prerequisites
-- .NET Core SDK (version compatible with ASP.NET Core)
-- SQL Server
-- Modern web browser
-
-### Installation
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/keskinyasin/OtoServisSatis.git
-```
-
-2. Navigate to the project directory:
-```bash
 cd OtoServisSatis
+dotnet tool install --global dotnet-ef --version 8.*
 ```
 
-3. Update database connection string in configuration
-4. Run Entity Framework migrations:
+Choose the login for the first admin account. It is kept in User Secrets, not in the repository:
+
 ```bash
-dotnet ef database update
+dotnet user-secrets set "AdminSeed:Email" "admin@example.com" --project OtoServisSatis.WebUI
+dotnet user-secrets set "AdminSeed:Password" "choose-a-password" --project OtoServisSatis.WebUI
 ```
 
-5. Build and run the application:
+Create the database and start the app:
+
 ```bash
-dotnet build
-dotnet run
+dotnet ef database update --project OtoServisSatis.Data --startup-project OtoServisSatis.WebUI
+dotnet run --project OtoServisSatis.WebUI --launch-profile https
 ```
 
-6. Open your browser and navigate to `https://localhost:5001`
+Open `https://localhost:7122`. The admin panel is at `/Admin/Login`. In development, an empty database is filled with fictional sample cars, customers and sales.
 
-## 💻 System Requirements
+To use another SQL Server, set `ConnectionStrings:DefaultConnection` in User Secrets.
 
-| Component | Requirement |
-|-----------|------------|
-| Runtime | .NET Core 5.0+ |
-| Database | SQL Server 2016+ |
-| Browser | Chrome 90+, Firefox 88+, Safari 14+, Edge 90+ |
-| RAM | 4GB minimum |
-| Storage | 2GB minimum |
+## Tests
 
-## 🤝 Contributing
+```bash
+dotnet test
+```
 
-Contributions are welcome! Please feel free to submit pull requests or open issues for bugs and feature requests.
+The tests use in-memory fakes, so they do not need a database.
 
-## 📄 License
+## Known limitations
 
-This project was developed in 2024 and is provided as-is for educational and commercial purposes.
+- Members cannot cancel or move an appointment themselves
+- No email notifications
+- Lists have no paging
+- Two requests for the same hour sent at the same moment are not blocked at the database level
 
-## 📞 Contact
+## Author
 
-For questions, support, or collaboration inquiries, please contact the project maintainer.
-
----
-
-**Version**: 6.0  
-**Last Updated**: 2024  
-**Status**: Active Development
+Yasin Keskin, [github.com/keskinyasin](https://github.com/keskinyasin)
