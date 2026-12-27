@@ -1,0 +1,51 @@
+﻿@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h1 class="mt-4 mb-4">Randevular</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-info">@mesaj</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>Henüz randevu talebi yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Tarih</th><th>Üye</th><th>Araç</th><th>Sorun</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var randevu in Model)
+            {
+                <tr>
+                    <td>@randevu.Tarih.ToString("dd.MM.yyyy HH.mm")</td>
+                    <td>@randevu.Kullanici?.Adi @randevu.Kullanici?.Soyadi<br /><small>@randevu.Kullanici?.Telefon</small></td>
+                    <td>@randevu.AracPlaka<br /><small>@randevu.AracBilgisi</small></td>
+                    <td>@randevu.Sorun</td>
+                    <td><span class="badge @randevu.Durum.Renk()">@randevu.Durum.Metin()</span></td>
+                    <td class="text-end">
+                        @if (randevu.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form class="d-inline" action="/Admin/Appointments/Onayla/@randevu.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <form class="d-inline" action="/Admin/Appointments/Reddet/@randevu.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

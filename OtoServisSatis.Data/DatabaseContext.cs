@@ -14,6 +14,7 @@ namespace OtoServisSatis.Data
         public DbSet<Kullanici> Kullanicilar { get; set; }
         public DbSet<Marka> Markalar { get; set; }
         public DbSet<Musteri> Musteriler { get; set; }
+        public DbSet<Randevu> Randevular { get; set; }
         public DbSet<Rol> Roller { get; set; }
         public DbSet<Satis> Satislar { get; set; }
         public DbSet<Servis> Servisler { get; set; }

@@ -205,6 +205,48 @@ namespace OtoServisSatis.Data.Migrations
                     b.ToTable("Musteriler");
                 });
 
+            modelBuilder.Entity("OtoServisSatis.Entities.Randevu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AracBilgisi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("AracPlaka")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Sorun")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId");
+
+                    b.ToTable("Randevular");
+                });
+
             modelBuilder.Entity("OtoServisSatis.Entities.Rol", b =>
                 {
                     b.Property<int>("Id")
@@ -375,6 +417,17 @@ namespace OtoServisSatis.Data.Migrations
                         .HasForeignKey("AracId");
 
                     b.Navigation("Arac");
+                });
+
+            modelBuilder.Entity("OtoServisSatis.Entities.Randevu", b =>
+                {
+                    b.HasOne("OtoServisSatis.Entities.Kullanici", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("OtoServisSatis.Entities.Satis", b =>
