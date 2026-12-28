@@ -84,6 +84,17 @@ Open `https://localhost:7122`. The admin panel is at `/Admin/Login`. In developm
 
 To use another SQL Server, set `ConnectionStrings:DefaultConnection` in User Secrets.
 
+## Demo mode
+
+Setting `Demo:Enabled` to `true` turns the app into a public demo:
+
+- Migrations run on startup and the database is filled with fictional data
+- Data resets every night at 04:00 Turkish time, and whenever the app restarts
+- The login pages show a shared admin and member account
+- File uploads and changes to users, roles and sliders are blocked
+
+**All data is deleted on every start**, so use a separate database. Put the server settings in `appsettings.Production.json`, which Git ignores.
+
 ## Tests
 
 ```bash
