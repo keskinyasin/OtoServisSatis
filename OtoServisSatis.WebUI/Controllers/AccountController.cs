@@ -54,9 +54,15 @@ namespace OtoServisSatis.WebUI.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(Kullanici kullanici, string? returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
+            kullanici.Id = 0;
+            if (kullanici.Sifre?.Length < 8)
+            {
+                ModelState.AddModelError(nameof(Kullanici.Sifre), "Şifre en az 8 karakter olmalı!");
+            }
             if (ModelState.IsValid)
             {
                 try
@@ -93,6 +99,7 @@ namespace OtoServisSatis.WebUI.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel, string? returnUrl)
         {
             ViewBag.ReturnUrl = returnUrl;
