@@ -30,7 +30,7 @@
                         <strong>@randevu.Durum.Metin()</strong>
                         <div>@randevu.Tarih.ToString("dd.MM.yyyy HH.mm"), @randevu.AracBilgisi (@randevu.AracPlaka)</div>
                         <div>Sorun: @randevu.Sorun</div>
-                        <div class="mt-2">@randevu.Durum.UyeAciklamasi()</div>
+                        <div class="mt-2">@randevu.UyeAciklamasi()</div>
                         @if (randevu.Durum == RandevuDurumu.Bekliyor)
                         {
                             <form asp-controller="Randevu" asp-action="Iptal" asp-route-id="@randevu.Id" method="post" class="mt-2">

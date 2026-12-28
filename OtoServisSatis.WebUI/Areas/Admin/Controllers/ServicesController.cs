@@ -30,6 +30,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             if (randevuId is null)
             {
+                // Elle kayıt açmadan önce bekleyen onaylı randevular önerilir.
+                ViewBag.OnayliRandevular = (await _serviceRandevu.GetAllAsync(r => r.Durum == RandevuDurumu.Onaylandi)).OrderBy(r => r.Tarih).ToList();
                 return View();
             }
 
@@ -83,6 +85,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                     {
                         // Servis kaydı ve randevunun durumu aynı anda kaydedilir.
                         randevu.Durum = RandevuDurumu.ServiseAlindi;
+                        randevu.Servis = servis;
                     }
                     await _service.AddAsync(servis);
                     await _service.SaveAsync();
@@ -147,6 +150,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             if (kayit is null)
             {
                 return NotFound();
+            }
+            // Kayıt silinirse randevu yeniden "Onaylandı" olur, servis kaydı tekrar açılabilir.
+            var randevu = await _serviceRandevu.GetAsync(r => r.ServisId == id);
+            if (randevu is not null)
+            {
+                randevu.ServisId = null;
+                randevu.Durum = RandevuDurumu.Onaylandi;
             }
             _service.Delete(kayit);
             await _service.SaveAsync();
