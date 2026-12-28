@@ -22,9 +22,9 @@ namespace OtoServisSatis.WebUI.Utils
 
         public static async Task DogrulaAsync(CookieValidatePrincipalContext context)
         {
-            // Geliştirirken proje her çalıştırıldığında site girişsiz açılır.
+            // Geliştirirken proje her çalıştırıldığında site girişsiz açılır ("Beni hatırla" seçilmediyse).
             var gelistirme = context.HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment();
-            if (gelistirme && context.Properties.IssuedUtc < UygulamaBaslangici)
+            if (gelistirme && !context.Properties.IsPersistent && context.Properties.IssuedUtc < UygulamaBaslangici)
             {
                 await OturumuKapatAsync(context);
                 return;
