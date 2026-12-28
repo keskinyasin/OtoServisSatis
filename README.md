@@ -61,8 +61,8 @@ A web application for a fictional car dealership with its own repair shop. Visit
 You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and SQL Server LocalDB, which comes with Visual Studio.
 
 ```bash
-git clone https://github.com/keskinyasin/OtoServisSatis.git
-cd OtoServisSatis
+git clone https://github.com/keskinyasin/Tekerya.git
+cd Tekerya
 dotnet tool install --global dotnet-ef --version 8.*
 ```
 
