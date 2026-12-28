@@ -8,7 +8,7 @@ namespace OtoServisSatis.WebUI.Models
         public string Email { get; set; }
         [Display(Name = "Şifre"), StringLength(50), Required(ErrorMessage = "{0} Boş Bırakılamaz")]
         public string Sifre { get; set; }
-        [Display(Name = "Beni hatırla")]
+        [Display(Name = "7 gün girişli kal")]
         public bool BeniHatirla { get; set; }
     }
 }
