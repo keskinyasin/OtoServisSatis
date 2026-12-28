@@ -1,12 +1,12 @@
 ﻿@model RandevuViewModel
 @{
-    ViewData["Title"] = "Servis randevusu";
+    ViewData["Title"] = "Servis randevusu al";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="kutu">
-            <h1 class="h3 mb-1">Servis randevusu</h1>
+            <h1 class="h3 mb-1">Servis randevusu al</h1>
             <p>Pazar dışında her gün 09.00 ile 18.00 arası açığız.</p>
             <form asp-action="Index" data-dolu-saatler="@Url.Action("DoluSaatler")" id="randevuFormu">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
