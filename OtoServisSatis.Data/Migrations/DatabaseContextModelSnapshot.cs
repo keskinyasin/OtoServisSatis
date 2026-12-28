@@ -190,7 +190,6 @@ namespace OtoServisSatis.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("TcNo")
-                        .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
@@ -348,7 +347,7 @@ namespace OtoServisSatis.Data.Migrations
                     b.Property<DateTime>("ServiseGelisTarihi")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("ServistenCikisTarihi")
+                    b.Property<DateTime?>("ServistenCikisTarihi")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("YapilanIslemler")
