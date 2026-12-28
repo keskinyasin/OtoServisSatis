@@ -231,6 +231,9 @@ namespace OtoServisSatis.Data.Migrations
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ServisId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Sorun")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -242,6 +245,8 @@ namespace OtoServisSatis.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("KullaniciId");
+
+                    b.HasIndex("ServisId");
 
                     b.HasIndex("Tarih")
                         .IsUnique()
@@ -430,7 +435,13 @@ namespace OtoServisSatis.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OtoServisSatis.Entities.Servis", "Servis")
+                        .WithMany()
+                        .HasForeignKey("ServisId");
+
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Servis");
                 });
 
             modelBuilder.Entity("OtoServisSatis.Entities.Satis", b =>
