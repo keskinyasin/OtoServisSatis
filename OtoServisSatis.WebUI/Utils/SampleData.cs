@@ -72,6 +72,11 @@ namespace OtoServisSatis.WebUI.Utils
             }
             await musteriler.SaveAsync();
 
+            var talepler = services.GetRequiredService<IService<Talep>>();
+            await talepler.AddAsync(new Talep { Tur = TalepTuru.SatinAlma, AracId = Bul("Golf").Id, MusteriId = kisiler[2].Id, Telefon = "0000 000 00 00", Mesaj = "Hafta sonu gelip görebilir miyim?" });
+            await talepler.AddAsync(new Talep { Tur = TalepTuru.Bilgi, AracId = Bul("Civic").Id, MusteriId = kisiler[3].Id, Telefon = "0000 000 00 00", Mesaj = "Bakım geçmişi var mı?" });
+            await talepler.SaveAsync();
+
             var bugun = DateTime.Today;
             await satislar.AddAsync(new Satis { AracId = Bul("3008").Id, MusteriId = kisiler[0].Id, SatisFiyati = 1430000m, SatisTarihi = bugun });
             await satislar.AddAsync(new Satis { AracId = Bul("Megane").Id, MusteriId = kisiler[1].Id, SatisFiyati = 850000m, SatisTarihi = bugun.AddDays(-35) });

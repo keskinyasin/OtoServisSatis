@@ -1,0 +1,57 @@
+﻿@model List<Talep>
+@{
+    ViewData["Title"] = "Talepler";
+}
+
+<h1 class="mt-4 mb-4">Talepler</h1>
+
+@if (Model.Count == 0)
+{
+    <p>Henüz talep yok. Araç sayfalarındaki form doldurulunca burada görünür.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Tarih</th><th>Müşteri</th><th>Araç</th><th>İstek</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var talep in Model)
+            {
+                <tr>
+                    <td>@talep.Tarih.ToString("dd.MM.yyyy HH.mm")</td>
+                    <td>@talep.Musteri?.Adi @talep.Musteri?.Soyadi<br /><small>@talep.Telefon<br />@talep.Musteri?.Email</small></td>
+                    <td>@talep.Arac?.Marka?.Adi @talep.Arac?.Modeli<br /><small>@talep.Arac?.Fiyati.ToTl()</small></td>
+                    <td>@talep.Tur.Metin()<br /><small>@talep.Mesaj</small></td>
+                    <td><span class="badge @talep.Durum.Renk()">@talep.Durum.Metin()</span></td>
+                    <td class="text-end">
+                        @if (talep.Durum == TalepDurumu.Yeni || talep.Durum == TalepDurumu.Gorusuluyor)
+                        {
+                            if (talep.Arac?.SatistaMi == true)
+                            {
+                                <a class="btn btn-sm btn-success mb-1" href="/Admin/Sales/Create?talepId=@talep.Id">Satışa çevir</a>
+                            }
+                            else
+                            {
+                                <small class="d-block mb-1">Araç başkasına satıldı</small>
+                            }
+                            if (talep.Durum == TalepDurumu.Yeni)
+                            {
+                                <form class="d-inline" action="/Admin/Requests/Gorus/@talep.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-primary mb-1">Görüşülüyor</button>
+                                </form>
+                            }
+                            <form class="d-inline" action="/Admin/Requests/Kapat/@talep.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-secondary mb-1">Kapat</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

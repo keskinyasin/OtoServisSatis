@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
 using OtoServisSatis.WebUI.Models;
+using OtoServisSatis.WebUI.Utils;
 using System.Security.Claims;
 
 namespace OtoServisSatis.WebUI.Controllers
@@ -129,7 +130,7 @@ namespace OtoServisSatis.WebUI.Controllers
                     }
                     var userIdentity = new ClaimsIdentity(claims,"Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
-                    await HttpContext.SignInAsync(principal, new AuthenticationProperties { IsPersistent = customerViewModel.BeniHatirla });
+                    await HttpContext.SignInAsync(principal, OturumKontrolu.Ozellikler(customerViewModel.BeniHatirla));
                     // Yalnızca kendi sitemizdeki adrese döneriz, dışarıya yönlendirme yapılamaz.
                     if (Url.IsLocalUrl(returnUrl))
                     {

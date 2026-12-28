@@ -11,7 +11,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 **Public site**
 
 - Car listing with brand and price filters, search and detail pages
-- Inquiry form for each car
+- Request form for each car: ask a question, arrange a viewing or say you want to buy
 - Member registration and login
 - Service appointments: members pick a day and hour, follow the status and estimated delivery date on their account page, and can cancel a pending request
 
@@ -20,6 +20,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 - Dashboard with cars for sale, monthly sales, open service jobs and recent records
 - Management of cars, brands, customers, sales, service records, sliders, users and roles
 - Approve or reject appointment requests, then open a service record from an approved one with a single click
+- Follow purchase requests and turn one into a sale with the car and customer filled in
 - Search across cars, customers and license plates
 
 | Admin dashboard | Appointments |
@@ -29,7 +30,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 ## Business rules
 
 - Selling a car takes it off sale in the same `SaveChanges` call. A sold car cannot be sold twice.
-- Deleting a sale puts the car back on sale.
+- Deleting a sale puts the car back on sale and reopens the request it came from.
 - An hour can hold one appointment. Taken hours are disabled in the form, checked again on the server, and enforced by a unique filtered index, so two simultaneous requests cannot both succeed. Rejecting or cancelling a request frees that hour again.
 - Appointments cannot be on Sundays, in the past or more than three months ahead.
 - A decided appointment cannot be changed again.
@@ -95,6 +96,7 @@ The tests use in-memory fakes, so they do not need a database.
 
 - Members cannot move an appointment, only cancel it while it is pending
 - No email notifications
+- No online payment by design: used cars are paid for and transferred in person
 - Lists have no paging
 
 ## Author

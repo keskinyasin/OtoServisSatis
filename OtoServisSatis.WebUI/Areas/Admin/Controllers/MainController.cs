@@ -13,13 +13,17 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         private readonly IService<Musteri> _serviceMusteri;
         private readonly IService<Satis> _serviceSatis;
         private readonly IService<Servis> _serviceServis;
+        private readonly IService<Talep> _serviceTalep;
+        private readonly IService<Randevu> _serviceRandevu;
 
-        public MainController(ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Satis> serviceSatis, IService<Servis> serviceServis)
+        public MainController(ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Satis> serviceSatis, IService<Servis> serviceServis, IService<Talep> serviceTalep, IService<Randevu> serviceRandevu)
         {
             _serviceArac = serviceArac;
             _serviceMusteri = serviceMusteri;
             _serviceSatis = serviceSatis;
             _serviceServis = serviceServis;
+            _serviceTalep = serviceTalep;
+            _serviceRandevu = serviceRandevu;
         }
 
         public async Task<IActionResult> Index()
@@ -40,6 +44,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
 
             return View(new AdminHomeViewModel
             {
+                YeniTalep = (await _serviceTalep.GetAllAsync(t => t.Durum == TalepDurumu.Yeni)).Count,
+                BekleyenRandevu = (await _serviceRandevu.GetAllAsync(r => r.Durum == RandevuDurumu.Bekliyor)).Count,
                 SatistakiArac = araclar.Count(a => a.SatistaMi),
                 Musteri = musteriler.Count,
                 BuAykiSatis = buAy.Count,

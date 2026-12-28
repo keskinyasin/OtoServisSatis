@@ -396,6 +396,51 @@ namespace OtoServisSatis.Data.Migrations
                     b.ToTable("Sliders");
                 });
 
+            modelBuilder.Entity("OtoServisSatis.Entities.Talep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AracId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Mesaj")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SatisId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Tur")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AracId");
+
+                    b.HasIndex("MusteriId");
+
+                    b.HasIndex("SatisId");
+
+                    b.ToTable("Talepler");
+                });
+
             modelBuilder.Entity("OtoServisSatis.Entities.Arac", b =>
                 {
                     b.HasOne("OtoServisSatis.Entities.Marka", "Marka")
@@ -461,6 +506,31 @@ namespace OtoServisSatis.Data.Migrations
                     b.Navigation("Arac");
 
                     b.Navigation("Musteri");
+                });
+
+            modelBuilder.Entity("OtoServisSatis.Entities.Talep", b =>
+                {
+                    b.HasOne("OtoServisSatis.Entities.Arac", "Arac")
+                        .WithMany()
+                        .HasForeignKey("AracId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OtoServisSatis.Entities.Musteri", "Musteri")
+                        .WithMany()
+                        .HasForeignKey("MusteriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OtoServisSatis.Entities.Satis", "Satis")
+                        .WithMany()
+                        .HasForeignKey("SatisId");
+
+                    b.Navigation("Arac");
+
+                    b.Navigation("Musteri");
+
+                    b.Navigation("Satis");
                 });
 #pragma warning restore 612, 618
         }

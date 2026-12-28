@@ -16,6 +16,7 @@ namespace OtoServisSatis.Data
         public DbSet<Musteri> Musteriler { get; set; }
         public DbSet<Randevu> Randevular { get; set; }
         public DbSet<Rol> Roller { get; set; }
+        public DbSet<Talep> Talepler { get; set; }
         public DbSet<Satis> Satislar { get; set; }
         public DbSet<Servis> Servisler { get; set; }
         public DbSet<Slider> Sliders { get; set; }

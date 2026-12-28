@@ -1,10 +1,20 @@
 ﻿@model BilgiTalebiViewModel
 
 <section class="kutu mt-4" id="bilgi-al">
-    <h2 class="h4 mb-3">Bu araç için bilgi al</h2>
+    <h2 class="h4 mb-3">Bu araçla ilgileniyor musun?</h2>
+    <ol class="mb-4">
+        <li>Formu gönder, seni arayalım.</li>
+        <li>Galeriye gel, aracı gör ve dene.</li>
+        <li>Anlaşırsak satış noterde tamamlanır. Siteden ödeme alınmaz.</li>
+    </ol>
     <form asp-controller="Arac" asp-action="BilgiAl" asp-route-id="@Model.AracId" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <input type="hidden" asp-for="AracId" />
+        <div class="mb-3">
+            <label asp-for="Tur" class="form-label"></label>
+            <select asp-for="Tur" asp-items="Html.GetEnumSelectList<TalepTuru>()" class="form-select"></select>
+            <span asp-validation-for="Tur" class="text-danger"></span>
+        </div>
         <div class="row">
             <div class="col-md-6">
                 <div class="mb-3">

@@ -14,12 +14,14 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         private readonly IService<Satis> _service;
         private readonly ICarService _serviceArac;
         private readonly IService<Musteri> _serviceMusteri;
+        private readonly IService<Talep> _serviceTalep;
 
-        public SalesController(IService<Satis> service, ICarService serviceArac, IService<Musteri> serviceMusteri)
+        public SalesController(IService<Satis> service, ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Talep> serviceTalep)
         {
             _service = service;
             _serviceArac = serviceArac;
             _serviceMusteri = serviceMusteri;
+            _serviceTalep = serviceTalep;
         }
 
         // GET: SalesController
@@ -37,17 +39,53 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         }
 
         // GET: SalesController/Create
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(int? talepId)
         {
             await ListeleriDoldurAsync();
-            return View();
+            var satis = new Satis { SatisTarihi = DateTime.Today };
+            if (talepId is not null)
+            {
+                var talep = await _serviceTalep.FindAsync(talepId.Value);
+                if (talep is null)
+                {
+                    return NotFound();
+                }
+                var arac = await _serviceArac.FindAsync(talep.AracId);
+                if (!Acik(talep) || arac is null || !arac.SatistaMi)
+                {
+                    return TalepleDon();
+                }
+                ViewBag.TalepId = talep.Id;
+                satis.AracId = talep.AracId;
+                satis.MusteriId = talep.MusteriId;
+                satis.SatisFiyati = arac.Fiyati;
+            }
+            return View(satis);
         }
 
         // POST: SalesController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Satis satis)
+        public async Task<IActionResult> Create(Satis satis, int? talepId)
         {
+            Talep? talep = null;
+            if (talepId is not null)
+            {
+                talep = await _serviceTalep.FindAsync(talepId.Value);
+                if (talep is null)
+                {
+                    return NotFound();
+                }
+                if (!Acik(talep))
+                {
+                    return TalepleDon();
+                }
+                ViewBag.TalepId = talep.Id;
+                // Talebin aracı ve müşterisi formdan değiştirilemez.
+                satis.AracId = talep.AracId;
+                satis.MusteriId = talep.MusteriId;
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -61,6 +99,11 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                     {
                         // Satış ve araç durumu aynı anda kaydedilir.
                         arac.SatistaMi = false;
+                        if (talep is not null)
+                        {
+                            talep.Durum = TalepDurumu.Satildi;
+                            talep.Satis = satis;
+                        }
                         await _service.AddAsync(satis);
                         await _service.SaveAsync();
                         return RedirectToAction(nameof(Index));
@@ -159,9 +202,24 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             {
                 arac.SatistaMi = true;
             }
+            // Satış bir talepten geldiyse talep yeniden görüşmeye açılır.
+            var talep = await _serviceTalep.GetAsync(t => t.SatisId == id);
+            if (talep is not null)
+            {
+                talep.SatisId = null;
+                talep.Durum = TalepDurumu.Gorusuluyor;
+            }
             _service.Delete(kayit);
             await _service.SaveAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        private static bool Acik(Talep talep) => talep.Durum is TalepDurumu.Yeni or TalepDurumu.Gorusuluyor;
+
+        private RedirectToActionResult TalepleDon()
+        {
+            TempData["Mesaj"] = "Bu talep satışa çevrilemez: talep kapanmış ya da araç satılmış.";
+            return RedirectToAction("Index", "Requests");
         }
 
         // Satıştaki araçları (düzenlemede satılan aracı da) ve müşterileri listeler.
