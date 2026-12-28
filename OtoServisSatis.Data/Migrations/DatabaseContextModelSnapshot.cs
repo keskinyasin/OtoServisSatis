@@ -243,6 +243,10 @@ namespace OtoServisSatis.Data.Migrations
 
                     b.HasIndex("KullaniciId");
 
+                    b.HasIndex("Tarih")
+                        .IsUnique()
+                        .HasFilter("[Durum] IN (0, 1, 4)");
+
                     b.ToTable("Randevular");
                 });
 
