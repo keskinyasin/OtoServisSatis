@@ -9,10 +9,15 @@ namespace OtoServisSatis.WebUI.Utils
 
         public static string ToTl(this decimal tutar) => tutar.ToString("N0", Turkce) + " ₺";
 
+        /// <summary>Fotoğrafı olmayan araç için temsili görseli verir.</summary>
+        public static string ResimYolu(this string? resim) =>
+            "/Img/Cars/" + (string.IsNullOrEmpty(resim) ? "fotograf-yok.svg" : resim);
+
         public static string Metin(this RandevuDurumu durum) => durum switch
         {
             RandevuDurumu.Onaylandi => "Onaylandı",
             RandevuDurumu.Reddedildi => "Reddedildi",
+            RandevuDurumu.IptalEdildi => "İptal edildi",
             _ => "Bekliyor"
         };
 
@@ -20,6 +25,7 @@ namespace OtoServisSatis.WebUI.Utils
         {
             RandevuDurumu.Onaylandi => "text-bg-success",
             RandevuDurumu.Reddedildi => "text-bg-danger",
+            RandevuDurumu.IptalEdildi => "text-bg-secondary",
             _ => "text-bg-warning"
         };
     }

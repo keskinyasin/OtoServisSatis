@@ -50,6 +50,7 @@ namespace OtoServisSatis.Tests
         [InlineData(RandevuDurumu.Bekliyor, 1)]
         [InlineData(RandevuDurumu.Onaylandi, 1)]
         [InlineData(RandevuDurumu.Reddedildi, 2)]
+        [InlineData(RandevuDurumu.IptalEdildi, 2)]
         public async Task Dolu_saate_randevu_alinamaz_reddedilen_saat_bosalir(RandevuDurumu mevcutDurum, int beklenenKayit)
         {
             var gun = Sonraki(DayOfWeek.Monday);
@@ -93,6 +94,27 @@ namespace OtoServisSatis.Tests
 
             Assert.Equal(RandevuDurumu.Onaylandi, _randevular.Kayitlar[0].Durum);
             Assert.Equal(0, _randevular.KayitSayaci);
+        }
+
+        [Fact]
+        public async Task Uye_bekleyen_randevusunu_iptal_eder()
+        {
+            _randevular.Add(new Randevu { KullaniciId = 7 });
+
+            await new RandevuController(_randevular).Hazirla(kullaniciId: 7).Iptal(1);
+
+            Assert.Equal(RandevuDurumu.IptalEdildi, _randevular.Kayitlar[0].Durum);
+        }
+
+        [Fact]
+        public async Task Uye_baskasinin_randevusunu_iptal_edemez()
+        {
+            _randevular.Add(new Randevu { KullaniciId = 7 });
+
+            var sonuc = await new RandevuController(_randevular).Hazirla(kullaniciId: 8).Iptal(1);
+
+            Assert.IsType<NotFoundResult>(sonuc);
+            Assert.Equal(RandevuDurumu.Bekliyor, _randevular.Kayitlar[0].Durum);
         }
 
         [Fact]

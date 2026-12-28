@@ -1,9 +1,50 @@
-﻿@model IEnumerable<Arac>
+﻿@model AracListesiViewModel
 @{
     ViewData["Title"] = "Araçlar";
 }
 
-<h1 class="h2 mb-1">Satıştaki araçlar</h1>
-<p class="mb-4">@Model.Count() araç listeleniyor</p>
+<h1 class="h2 mb-3">Satıştaki araçlar</h1>
 
-<partial name="_AracListesi" model="Model" />
+<form asp-action="List" method="get" class="kutu mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label for="marka" class="form-label">Marka</label>
+            <select id="marka" name="marka" class="form-select">
+                <option value="">Tüm markalar</option>
+                @foreach (var marka in Model.Markalar)
+                {
+                    <option value="@marka.Id" selected="@(marka.Id == Model.Marka)">@marka.Adi</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label for="enFazla" class="form-label">En fazla fiyat (₺)</label>
+            <input id="enFazla" name="enFazla" type="number" min="0" step="1000" class="form-control" value="@Model.EnFazla" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label for="sirala" class="form-label">Sıralama</label>
+            <select id="sirala" name="sirala" class="form-select">
+                <option value="">Model yılı (yeniden eskiye)</option>
+                <option value="ucuz" selected="@(Model.Sirala == "ucuz")">Fiyat (düşükten yükseğe)</option>
+                <option value="pahali" selected="@(Model.Sirala == "pahali")">Fiyat (yüksekten düşüğe)</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <button type="submit" class="btn btn-levha">Uygula</button>
+            @if (Model.FiltreVar)
+            {
+                <a class="btn btn-outline-secondary" asp-action="List">Temizle</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model.Araclar.Count > 0)
+{
+    <p class="mb-4">@Model.Araclar.Count araç listeleniyor</p>
+    <partial name="_AracListesi" model="Model.Araclar" />
+}
+else
+{
+    <p>Bu seçime uyan araç yok. Fiyatı artırabilir ya da başka bir marka seçebilirsin.</p>
+}

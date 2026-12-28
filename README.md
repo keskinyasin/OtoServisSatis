@@ -10,10 +10,10 @@ A web application for a fictional car dealership with its own repair shop. Visit
 
 **Public site**
 
-- Car listing, search and detail pages
+- Car listing with brand and price filters, search and detail pages
 - Inquiry form for each car
 - Member registration and login
-- Service appointments: members pick a day and hour, then follow the status on their account page
+- Service appointments: members pick a day and hour, follow the status on their account page and can cancel a pending request
 
 **Admin panel**
 
@@ -30,9 +30,12 @@ A web application for a fictional car dealership with its own repair shop. Visit
 
 - Selling a car takes it off sale in the same `SaveChanges` call. A sold car cannot be sold twice.
 - Deleting a sale puts the car back on sale.
-- An hour can hold one appointment. Rejecting a request frees that hour again.
+- An hour can hold one appointment. Rejecting or cancelling a request frees that hour again.
 - Appointments cannot be on Sundays, in the past or more than three months ahead.
 - A decided appointment cannot be changed again.
+- Admins cannot delete, deactivate or demote their own account, so the panel always has an admin.
+- A brand with cars, a role with users and a customer with sales cannot be deleted.
+- Deleting or deactivating a user, or changing their role, ends their open sessions.
 
 ## Tech stack
 
@@ -50,7 +53,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 | `OtoServisSatis.Data` | `DbContext`, repositories, migrations |
 | `OtoServisSatis.Service` | Service layer between controllers and repositories |
 | `OtoServisSatis.WebUI` | Controllers, views, admin area |
-| `OtoServisSatis.Tests` | Tests for the sales and appointment rules |
+| `OtoServisSatis.Tests` | Tests for the sales, appointment and deletion rules |
 
 ## Run it locally
 
@@ -90,7 +93,7 @@ The tests use in-memory fakes, so they do not need a database.
 
 ## Known limitations
 
-- Members cannot cancel or move an appointment themselves
+- Members cannot move an appointment, only cancel it while it is pending
 - No email notifications
 - Lists have no paging
 - Two requests for the same hour sent at the same moment are not blocked at the database level

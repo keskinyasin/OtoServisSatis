@@ -22,12 +22,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             return View(await _service.GetAllAsync());
         }
 
-        // GET: SlidersController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
         // GET: SlidersController/Create
         public ActionResult Create()
         {
@@ -48,7 +42,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             }
             catch
             {
-                return View();
+                ModelState.AddModelError("", "Kaydedilemedi. Resim eklediysen .jpg, .png, .webp ya da .gif olmalı.");
+                return View(collection);
             }
         }
 
@@ -56,7 +51,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Edit(int id)
         {
             var data = await _service.FindAsync(id);
-            return View(data);
+            return data is null ? NotFound() : View(data);
         }
 
         // POST: SlidersController/Edit/5
@@ -76,7 +71,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             }
             catch
             {
-                return View();
+                ModelState.AddModelError("", "Kaydedilemedi. Resim eklediysen .jpg, .png, .webp ya da .gif olmalı.");
+                return View(collection);
             }
         }
 
@@ -84,24 +80,22 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var data = await _service.FindAsync(id);
-            return View(data);
+            return data is null ? NotFound() : View(data);
         }
 
         // POST: SlidersController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Delete(int id, Slider collection)
+        public async Task<IActionResult> Delete(int id, Slider form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(collection);
-                await _service.SaveAsync();
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            catch
-            {
-                return View();
-            }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

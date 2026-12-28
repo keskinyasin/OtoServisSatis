@@ -9,10 +9,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     [Area("Admin"), Authorize(Policy = "AdminPolicy")]
     public class RolesController : Controller
     {
+        private static readonly string[] SistemRolleri = { "Admin", "User", "Customer" };
+        private readonly IService<Kullanici> _serviceKullanici;
         private readonly IService<Rol> _service;
 
-        public RolesController(IService<Rol> service)
+        public RolesController(IService<Rol> service, IService<Kullanici> serviceKullanici)
         {
+            _serviceKullanici = serviceKullanici;
             _service = service;
         }
 
@@ -21,12 +24,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             var model = await _service.GetAllAsync();
             return View(model);
-        }
-
-        // GET: RolesController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
         }
 
         // GET: RolesController/Create
@@ -48,7 +45,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             }
             catch
             {
-                return View();
+                ModelState.AddModelError("", "Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
+                return View(rol);
             }
         }
 
@@ -56,48 +54,63 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Edit(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: RolesController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, Rol rol)
+        public async Task<IActionResult> Edit(int id, Rol rol)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Update(rol);
-                _service.Save();
+                return NotFound();
+            }
+            if (SistemRolleri.Contains(kayit.Adi))
+            {
+                TempData["Mesaj"] = "Admin, User ve Customer rollerinin adı değiştirilemez, giriş sistemi bunları kullanıyor.";
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            if (!ModelState.IsValid)
             {
-                return View();
+                return View(rol);
             }
+            kayit.Adi = rol.Adi;
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: RolesController/Delete/5
         public async Task<ActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: RolesController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, Rol rol)
+        public async Task<IActionResult> Delete(int id, Rol form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(rol);
-                _service.Save();
+                return NotFound();
+            }
+            if (SistemRolleri.Contains(kayit.Adi))
+            {
+                TempData["Mesaj"] = "Admin, User ve Customer rolleri silinemez, giriş sistemi bunları kullanıyor.";
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            if (await _serviceKullanici.GetAsync(k => k.RolId == id) is not null)
             {
-                return View();
+                TempData["Mesaj"] = "Bu rolde kullanıcılar var. Önce onlara başka bir rol ver.";
+                return RedirectToAction(nameof(Index));
             }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

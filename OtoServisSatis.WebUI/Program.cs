@@ -26,6 +26,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     x.Cookie.Name = "Admin";
     x.Cookie.MaxAge = TimeSpan.FromDays(7);
     x.Cookie.IsEssential = true;
+    // Silinen, pasif yapılan ya da rolü değişen kullanıcının açık oturumu geçersiz olur.
+    x.Events.OnValidatePrincipal = OturumKontrolu.DogrulaAsync;
 });
 
 builder.Services.AddAuthorization(x =>
@@ -49,6 +51,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Hata/{0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

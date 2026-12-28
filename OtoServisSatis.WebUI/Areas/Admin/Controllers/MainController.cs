@@ -44,7 +44,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 Musteri = musteriler.Count,
                 BuAykiSatis = buAy.Count,
                 BuAykiCiro = buAy.Sum(s => s.SatisFiyati),
-                ServistekiArac = servisler.Count(s => s.ServiseGelisTarihi <= simdi && s.ServistenCikisTarihi > simdi),
+                ServistekiArac = servisler.Count(s => s.ServiseGelisTarihi <= simdi && (s.ServistenCikisTarihi == null || s.ServistenCikisTarihi > simdi)),
                 SonSatislar = sonSatislar,
                 SonServisler = servisler.OrderByDescending(s => s.ServiseGelisTarihi).Take(5).ToList()
             });

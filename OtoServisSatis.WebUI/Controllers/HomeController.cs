@@ -23,7 +23,7 @@ namespace OtoServisSatis.WebUI.Controllers
             var model = new HomePageViewModel()
             {
                 Sliders = await _service.GetAllAsync(),
-                Araclar = await _serviceArac.GetCustomCarList(a => a.Anasayfa)
+                Araclar = await _serviceArac.GetCustomCarList(a => a.Anasayfa && a.SatistaMi)
             };
             return View(model);
         }
@@ -36,6 +36,12 @@ namespace OtoServisSatis.WebUI.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        // Bulunamayan sayfa gibi hata kodları için (Program.cs: UseStatusCodePagesWithReExecute)
+        public IActionResult Hata(int id)
+        {
+            return View(id);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

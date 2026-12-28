@@ -1,7 +1,7 @@
 ﻿@model Arac
 @{
     ViewData["Title"] = $"{Model.Marka?.Adi} {Model.Modeli}";
-    var resimler = new[] { Model.Resim1, Model.Resim2, Model.Resim3 }.Where(r => !string.IsNullOrEmpty(r)).ToList();
+    var resimler = new[] { Model.Resim1, Model.Resim2, Model.Resim3 }.Where(r => !string.IsNullOrEmpty(r)).DefaultIfEmpty("").ToList();
     var talep = ViewBag.BilgiTalebi as BilgiTalebiViewModel ?? new BilgiTalebiViewModel { AracId = Model.Id };
 }
 
@@ -12,7 +12,7 @@
                 @for (var i = 0; i < resimler.Count; i++)
                 {
                     <div class="carousel-item @(i == 0 ? "active" : "")">
-                        <img src="/Img/Cars/@resimler[i]" class="d-block w-100" alt="@ViewData["Title"], resim @(i + 1)" />
+                        <img src="@resimler[i].ResimYolu()" class="d-block w-100" alt="@ViewData["Title"], resim @(i + 1)" />
                     </div>
                 }
             </div>

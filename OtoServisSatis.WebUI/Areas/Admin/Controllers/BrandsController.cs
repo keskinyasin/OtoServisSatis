@@ -9,10 +9,12 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     [Area("Admin"),Authorize(Policy ="AdminPolicy")]
     public class BrandsController : Controller
     {
+        private readonly IService<Arac> _serviceArac;
         private readonly IService<Marka> _service;
 
-        public BrandsController(IService<Marka> service)
+        public BrandsController(IService<Marka> service, IService<Arac> serviceArac)
         {
+            _serviceArac = serviceArac;
             _service = service;
         }
 
@@ -21,12 +23,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             var model = await _service.GetAllAsync();
             return View(model);
-        }
-
-        // GET: BrandsController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
         }
 
         // GET: BrandsController/Create
@@ -48,7 +44,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             }
             catch
             {
-                ModelState.AddModelError("","Hata Oluştu!");
+                ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 return View(marka);
             }
         }
@@ -56,8 +52,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         // GET: BrandsController/Edit/5
         public async Task<ActionResult> Edit(int id)
         {
-            var model=await _service.FindAsync(id);
-            return View(model);
+            var model = await _service.FindAsync(id);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: BrandsController/Edit/5
@@ -73,7 +69,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             }
             catch
             {
-                ModelState.AddModelError("", "Hata Oluştu!");
+                ModelState.AddModelError("", "Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 return View(marka);
             }
         }
@@ -82,24 +78,27 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: BrandsController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, Marka marka)
+        public async Task<IActionResult> Delete(int id, Marka form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(marka);
-                _service.Save();
+                return NotFound();
+            }
+            if (await _serviceArac.GetAsync(a => a.MarkaId == id) is not null)
+            {
+                TempData["Mesaj"] = "Bu markaya ait araçlar var. Önce araçları sil ya da markalarını değiştir.";
                 return RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

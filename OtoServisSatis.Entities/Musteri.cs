@@ -17,7 +17,7 @@ namespace OtoServisSatis.Entities
         [Display(Name = "Soyadı"), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Soyadi { get; set; }
         [StringLength(11)]
-        [Display(Name = "TC Numarası"), Required(ErrorMessage = "{0} boş bırakılamaz!")]
+        [Display(Name = "TC Numarası")]
         public string? TcNo { get; set; }
         [StringLength(50), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Email { get; set; }

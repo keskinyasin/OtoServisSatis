@@ -10,11 +10,13 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     [Area("Admin"), Authorize(Policy = "AdminPolicy")]
     public class CustomersController : Controller
     {
+        private readonly IService<Satis> _serviceSatis;
         private readonly IService<Musteri> _service;
         private readonly IService<Arac> _serviceArac;
 
-        public CustomersController(IService<Musteri> service, IService<Arac> serviceArac)
+        public CustomersController(IService<Musteri> service, IService<Arac> serviceArac, IService<Satis> serviceSatis)
         {
+            _serviceSatis = serviceSatis;
             _service = service;
             _serviceArac = serviceArac;
         }
@@ -29,12 +31,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 musteri.Arac = araclar.FirstOrDefault(a => a.Id == musteri.AracId);
             }
             return View(model);
-        }
-
-        // GET: CustomersController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
         }
 
         // GET: CustomersController/Create
@@ -59,7 +55,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu");
+                    ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
@@ -71,7 +67,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: CustomersController/Edit/5
@@ -89,7 +85,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("", "Hata Oluştu");
+                    ModelState.AddModelError("", "Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             ViewBag.AracId = new SelectList(await _serviceArac.GetAllAsync(), "Id", "Modeli");
@@ -100,24 +96,27 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: CustomersController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Delete(int id, Musteri musteri)
+        public async Task<IActionResult> Delete(int id, Musteri form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(musteri);
-                await _service.SaveAsync();
+                return NotFound();
+            }
+            if (await _serviceSatis.GetAsync(s => s.MusteriId == id) is not null)
+            {
+                TempData["Mesaj"] = "Bu müşterinin satış kaydı var, silinemez.";
                 return RedirectToAction(nameof(Index));
             }
-            catch
-            {
-                return View();
-            }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

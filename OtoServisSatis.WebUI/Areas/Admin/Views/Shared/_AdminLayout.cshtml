@@ -101,6 +101,10 @@
         <div id="layoutSidenav_content">
             <main role="main" class="pb-3">
                 <div class="container-fluid px-4">
+                @if (TempData["Mesaj"] is string mesaj)
+                {
+                    <div class="alert alert-info mt-3" role="status">@mesaj</div>
+                }
                 @RenderBody()
                 </div>
             </main>

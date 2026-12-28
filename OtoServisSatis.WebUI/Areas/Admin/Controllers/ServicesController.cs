@@ -23,12 +23,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             return View(model);
         }
 
-        // GET: ServicesController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
         // GET: ServicesController/Create
         public ActionResult Create()
         {
@@ -50,7 +44,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu!");
+                    ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             return View(servis);
@@ -61,7 +55,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Edit(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: ServicesController/Edit/5
@@ -79,7 +73,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("", "Hata Oluştu!");
+                    ModelState.AddModelError("", "Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             return View(servis);
@@ -89,24 +83,22 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: ServicesController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, Servis servis)
+        public async Task<IActionResult> Delete(int id, Servis form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(servis);
-                _service.Save();
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            catch
-            {
-                return View();
-            }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

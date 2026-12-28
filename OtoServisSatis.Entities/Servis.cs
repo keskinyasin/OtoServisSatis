@@ -16,8 +16,8 @@ namespace OtoServisSatis.Entities
         public string AracSorunu { get; set; }
         [Display(Name = "Servis Ücreti")]
         public decimal ServisUcreti {  get; set; }
-        [Display(Name = "Servisten Çıkış Tarihi")]
-        public DateTime ServistenCikisTarihi { get; set; }
+        [Display(Name = "Tahmini Çıkış Tarihi")]
+        public DateTime? ServistenCikisTarihi { get; set; }
         [Display(Name = "Yapılan İşlemler")]
         public string? YapilanIslemler {  get; set; }
         [Display(Name = "Garanti Kapsamında Mı?")]

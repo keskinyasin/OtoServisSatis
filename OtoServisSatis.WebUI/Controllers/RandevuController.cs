@@ -32,9 +32,9 @@ namespace OtoServisSatis.WebUI.Controllers
             }
             if (ModelState.IsValid)
             {
-                // Reddedilen randevunun saati yeniden boşa çıkar.
+                // Reddedilen ya da iptal edilen randevunun saati yeniden boşa çıkar.
                 var tarih = model.Tarih;
-                var dolu = await _service.GetAsync(r => r.Tarih == tarih && r.Durum != RandevuDurumu.Reddedildi);
+                var dolu = await _service.GetAsync(r => r.Tarih == tarih && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi));
                 if (dolu is null)
                 {
                     await _service.AddAsync(new Randevu
@@ -52,6 +52,30 @@ namespace OtoServisSatis.WebUI.Controllers
                 ModelState.AddModelError(nameof(model.Saat), "Bu saat dolu, başka bir saat seç!");
             }
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Iptal(int id)
+        {
+            var randevu = await _service.FindAsync(id);
+            // Başkasının randevusu da "yok" gibi davranır, var olduğu belli edilmez.
+            if (randevu is null || randevu.KullaniciId.ToString() != User.FindFirstValue(ClaimTypes.NameIdentifier))
+            {
+                return NotFound();
+            }
+
+            if (randevu.Durum == RandevuDurumu.Bekliyor)
+            {
+                randevu.Durum = RandevuDurumu.IptalEdildi;
+                await _service.SaveAsync();
+                TempData["Mesaj"] = "Randevun iptal edildi.";
+            }
+            else
+            {
+                TempData["Mesaj"] = "Yalnızca bekleyen randevular iptal edilebilir.";
+            }
+            return RedirectToAction("Index", "Account");
         }
     }
 }
