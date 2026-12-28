@@ -13,7 +13,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 - Car listing with brand and price filters, search and detail pages
 - Inquiry form for each car
 - Member registration and login
-- Service appointments: members pick a day and hour, follow the status on their account page and can cancel a pending request
+- Service appointments: members pick a day and hour, follow the status and estimated delivery date on their account page, and can cancel a pending request
 
 **Admin panel**
 

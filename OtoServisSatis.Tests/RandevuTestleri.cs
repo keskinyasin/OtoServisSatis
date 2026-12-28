@@ -5,6 +5,7 @@ using OtoServisSatis.Tests.Sahte;
 using OtoServisSatis.WebUI.Areas.Admin.Controllers;
 using OtoServisSatis.WebUI.Controllers;
 using OtoServisSatis.WebUI.Models;
+using OtoServisSatis.WebUI.Utils;
 using System.ComponentModel.DataAnnotations;
 using Xunit;
 
@@ -144,6 +145,29 @@ namespace OtoServisSatis.Tests
 
             Assert.Equal(sonra, _randevular.Kayitlar[0].Durum);
             Assert.Equal(beklenenServis, servisler.Kayitlar.Count);
+        }
+
+        [Fact]
+        public void Uye_servis_kaydindaki_teslim_tarihini_gorur()
+        {
+            var randevu = new Randevu { Durum = RandevuDurumu.ServiseAlindi, Servis = new Servis() };
+            Assert.Contains("belli olunca", randevu.UyeAciklamasi());
+
+            randevu.Servis.ServistenCikisTarihi = new DateTime(2027, 1, 7);
+            Assert.Contains("07.01.2027", randevu.UyeAciklamasi());
+        }
+
+        [Fact]
+        public async Task Servis_kaydi_silinince_randevu_yeniden_onayli_olur()
+        {
+            var servisler = new SahteServis<Servis>(new Servis { Id = 3 });
+            _randevular.Add(new Randevu { Durum = RandevuDurumu.ServiseAlindi, ServisId = 3 });
+
+            await new ServicesController(servisler, _randevular).Hazirla().Delete(3, new Servis());
+
+            Assert.Empty(servisler.Kayitlar);
+            Assert.Null(_randevular.Kayitlar[0].ServisId);
+            Assert.Equal(RandevuDurumu.Onaylandi, _randevular.Kayitlar[0].Durum);
         }
 
         [Fact]

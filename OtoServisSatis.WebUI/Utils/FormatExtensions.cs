@@ -41,12 +41,14 @@ namespace OtoServisSatis.WebUI.Utils
             _ => "alert-warning"
         };
 
-        public static string UyeAciklamasi(this RandevuDurumu durum) => durum switch
+        public static string UyeAciklamasi(this Randevu randevu) => randevu.Durum switch
         {
             RandevuDurumu.Onaylandi => "Seni bekliyoruz. Aracını bu gün ve saatte servise getir.",
             RandevuDurumu.Reddedildi => "Bu saat için randevu veremedik. Başka bir saat seçip yeniden isteyebilirsin.",
             RandevuDurumu.IptalEdildi => "Bu randevuyu iptal ettin.",
-            RandevuDurumu.ServiseAlindi => "Aracını teslim aldık, servis işlemi başladı.",
+            RandevuDurumu.ServiseAlindi when randevu.Servis?.ServistenCikisTarihi is DateTime teslim =>
+                $"Servis kaydın açıldı. Tahmini teslim tarihi: {teslim:dd.MM.yyyy}.",
+            RandevuDurumu.ServiseAlindi => "Servis kaydın açıldı. Teslim tarihi belli olunca burada yazacak.",
             _ => "Talebin bize ulaştı. Onaylanınca bu kutu yeşile döner."
         };
     }

@@ -19,6 +19,9 @@ namespace OtoServisSatis.Entities
         [StringLength(500)]
         public string Sorun { get; set; } = "";
         public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
+        // Araç servise alınınca açılan kayıt. Üye tahmini teslim tarihini buradan görür.
+        public int? ServisId { get; set; }
+        public virtual Servis? Servis { get; set; }
         public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
     }
 }

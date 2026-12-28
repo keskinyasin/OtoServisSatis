@@ -15,13 +15,15 @@ namespace OtoServisSatis.WebUI.Controllers
         private readonly IService<Rol> _serviceRol;
         private readonly IPasswordHasher<Kullanici> _hasher;
         private readonly IService<Randevu> _serviceRandevu;
+        private readonly IService<Servis> _serviceServis;
 
-        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher, IService<Randevu> serviceRandevu)
+        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher, IService<Randevu> serviceRandevu, IService<Servis> serviceServis)
         {
             _service = service;
             _serviceRol = serviceRol;
             _hasher = hasher;
             _serviceRandevu = serviceRandevu;
+            _serviceServis = serviceServis;
         }
         [Authorize(Policy = "CustomerPolicy")]
         public async Task<IActionResult> Index()
@@ -34,6 +36,15 @@ namespace OtoServisSatis.WebUI.Controllers
                 return RedirectToAction(nameof(Logout));
             }
             var randevular = await _serviceRandevu.GetAllAsync(r => r.KullaniciId == model.Id);
+            var servisIdleri = randevular.Where(r => r.ServisId != null).Select(r => r.ServisId!.Value).ToList();
+            if (servisIdleri.Count > 0)
+            {
+                var servisler = await _serviceServis.GetAllAsync(s => servisIdleri.Contains(s.Id));
+                foreach (var randevu in randevular)
+                {
+                    randevu.Servis = servisler.FirstOrDefault(s => s.Id == randevu.ServisId);
+                }
+            }
             ViewBag.Randevular = randevular.OrderByDescending(r => r.Tarih).ToList();
             return View(model);
         }
