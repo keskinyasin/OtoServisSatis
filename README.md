@@ -19,7 +19,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 
 - Dashboard with cars for sale, monthly sales, open service jobs and recent records
 - Management of cars, brands, customers, sales, service records, sliders, users and roles
-- Approve or reject appointment requests
+- Approve or reject appointment requests, then open a service record from an approved one with a single click
 - Search across cars, customers and license plates
 
 | Admin dashboard | Appointments |
@@ -30,7 +30,7 @@ A web application for a fictional car dealership with its own repair shop. Visit
 
 - Selling a car takes it off sale in the same `SaveChanges` call. A sold car cannot be sold twice.
 - Deleting a sale puts the car back on sale.
-- An hour can hold one appointment. Rejecting or cancelling a request frees that hour again.
+- An hour can hold one appointment. Taken hours are disabled in the form, checked again on the server, and enforced by a unique filtered index, so two simultaneous requests cannot both succeed. Rejecting or cancelling a request frees that hour again.
 - Appointments cannot be on Sundays, in the past or more than three months ahead.
 - A decided appointment cannot be changed again.
 - Admins cannot delete, deactivate or demote their own account, so the panel always has an admin.
@@ -96,7 +96,6 @@ The tests use in-memory fakes, so they do not need a database.
 - Members cannot move an appointment, only cancel it while it is pending
 - No email notifications
 - Lists have no paging
-- Two requests for the same hour sent at the same moment are not blocked at the database level
 
 ## Author
 

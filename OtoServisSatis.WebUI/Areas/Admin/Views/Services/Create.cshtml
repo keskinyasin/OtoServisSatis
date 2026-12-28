@@ -11,6 +11,11 @@
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @if (ViewBag.RandevuId is int randevuId)
+            {
+                <input type="hidden" name="randevuId" value="@randevuId" />
+                <p class="alert alert-info">Bilgiler randevudan geldi. Ücreti ve tahmini çıkış tarihini ekleyip kaydet.</p>
+            }
             <div class="form-group">
                 <label asp-for="ServiseGelisTarihi" class="control-label"></label>
                 <input asp-for="ServiseGelisTarihi" class="form-control" />

@@ -24,23 +24,21 @@
             }
             else
             {
-                <dl class="ozellik">
-                    @foreach (var randevu in randevular)
-                    {
-                        <div>
-                            <dt>@randevu.Tarih.ToString("dd.MM.yyyy HH.mm"), @randevu.AracPlaka<br />@randevu.Sorun</dt>
-                            <dd>
-                                <span class="badge @randevu.Durum.Renk()">@randevu.Durum.Metin()</span>
-                                @if (randevu.Durum == RandevuDurumu.Bekliyor)
-                                {
-                                    <form asp-controller="Randevu" asp-action="Iptal" asp-route-id="@randevu.Id" method="post" class="mt-2">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
-                                    </form>
-                                }
-                            </dd>
-                        </div>
-                    }
-                </dl>
+                @foreach (var randevu in randevular)
+                {
+                    <div class="alert @randevu.Durum.KutuRengi() mb-3">
+                        <strong>@randevu.Durum.Metin()</strong>
+                        <div>@randevu.Tarih.ToString("dd.MM.yyyy HH.mm"), @randevu.AracBilgisi (@randevu.AracPlaka)</div>
+                        <div>Sorun: @randevu.Sorun</div>
+                        <div class="mt-2">@randevu.Durum.UyeAciklamasi()</div>
+                        @if (randevu.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-controller="Randevu" asp-action="Iptal" asp-route-id="@randevu.Id" method="post" class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Randevuyu iptal et</button>
+                            </form>
+                        }
+                    </div>
+                }
             }
         </div>
     </div>
