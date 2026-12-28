@@ -9,11 +9,13 @@ namespace OtoServisSatis.WebUI.Controllers
     {
         private readonly ICarService _serviceArac;
         private readonly IService<Musteri> _serviceMusteri;
+        private readonly IService<Marka> _serviceMarka;
 
-        public AracController(ICarService serviceArac, IService<Musteri> serviceMusteri)
+        public AracController(ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Marka> serviceMarka)
         {
             _serviceArac = serviceArac;
             _serviceMusteri = serviceMusteri;
+            _serviceMarka = serviceMarka;
         }
 
         public async Task<IActionResult> Index(int id)
@@ -22,10 +24,25 @@ namespace OtoServisSatis.WebUI.Controllers
             return model is null ? NotFound() : View(model);
         }
         [Route("tum-araclarimiz")]
-        public async Task<IActionResult> List()
+        public async Task<IActionResult> List(int? marka, int? enFazla, string? sirala)
         {
-            var model = await _serviceArac.GetCustomCarList(c=>c.SatistaMi);
-            return View(model);
+            var araclar = await _serviceArac.GetCustomCarList(c => c.SatistaMi
+                && (marka == null || c.MarkaId == marka)
+                && (enFazla == null || c.Fiyati <= enFazla));
+
+            return View(new AracListesiViewModel
+            {
+                Araclar = (sirala switch
+                {
+                    "ucuz" => araclar.OrderBy(a => a.Fiyati),
+                    "pahali" => araclar.OrderByDescending(a => a.Fiyati),
+                    _ => araclar.OrderByDescending(a => a.ModelYili)
+                }).ToList(),
+                Markalar = (await _serviceMarka.GetAllAsync()).OrderBy(m => m.Adi).ToList(),
+                Marka = marka,
+                EnFazla = enFazla,
+                Sirala = sirala
+            });
         }
         public async Task<IActionResult> Ara(string? q)
         {
@@ -54,9 +71,7 @@ namespace OtoServisSatis.WebUI.Controllers
                         Email = talep.Email,
                         Telefon = talep.Telefon,
                         Notlar = talep.Notlar,
-                        AracId = talep.AracId,
-                        // Bilgi isteyen ziyaretçiden kimlik numarası istenmez.
-                        TcNo = ""
+                        AracId = talep.AracId
                     });
                     await _serviceMusteri.SaveAsync();
                     TempData["Mesaj"] = "Talebini aldık. En kısa sürede sana ulaşacağız.";

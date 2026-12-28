@@ -9,6 +9,7 @@ namespace OtoServisSatis.Tests.Sahte
     {
         public List<T> Kayitlar { get; } = new();
         public int KayitSayaci { get; private set; }
+        public Exception? KayitHatasi { get; set; }
 
         public SahteServis(params T[] kayitlar) => Kayitlar.AddRange(kayitlar);
 
@@ -23,7 +24,7 @@ namespace OtoServisSatis.Tests.Sahte
         }
         public void Update(T entity) => Kayitlar[Kayitlar.FindIndex(k => k.Id == entity.Id)] = entity;
         public void Delete(T entity) => Kayitlar.RemoveAll(k => k.Id == entity.Id);
-        public int Save() => ++KayitSayaci;
+        public int Save() => KayitHatasi is null ? ++KayitSayaci : throw KayitHatasi;
 
         public Task<T> FindAsync(int id) => Task.FromResult(Find(id));
         public Task<T> GetAsync(Expression<Func<T, bool>> expression) => Task.FromResult(Get(expression));

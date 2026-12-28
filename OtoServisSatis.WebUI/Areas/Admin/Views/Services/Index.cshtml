@@ -64,7 +64,7 @@
                 @item.ServisUcreti.ToTl()
             </td>
             <td>
-                @item.ServistenCikisTarihi.ToString("dd.MM.yyyy")
+                @(item.ServistenCikisTarihi?.ToString("dd.MM.yyyy") ?? "Belli değil")
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.YapilanIslemler)

@@ -41,6 +41,12 @@ namespace OtoServisSatis.Data
                 Id = 1,
                 Adi = "Admin"
             });
+            // Aynı saate iki geçerli randevuyu veritabanı da engeller.
+            // 0: Bekliyor, 1: Onaylandi, 4: ServiseAlindi. Reddedilen ve iptal edilenler saati boşaltır.
+            modelBuilder.Entity<Randevu>()
+                .HasIndex(r => r.Tarih)
+                .IsUnique()
+                .HasFilter("[Durum] IN (0, 1, 4)");
             base.OnModelCreating(modelBuilder);
         }
     }

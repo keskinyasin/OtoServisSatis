@@ -11,12 +11,14 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     [Area("Admin"), Authorize(Policy = "AdminPolicy")]
     public class CarsController : Controller
     {
+        private readonly IService<Satis> _serviceSatis;
         private readonly ICarService _service;
         private readonly IService<Marka> _serviceMarka;
         private readonly IService<Musteri> _serviceMusteri;
 
-        public CarsController(ICarService service, IService<Marka> serviceMarka, IService<Musteri> serviceMusteri)
+        public CarsController(ICarService service, IService<Marka> serviceMarka, IService<Musteri> serviceMusteri, IService<Satis> serviceSatis)
         {
+            _serviceSatis = serviceSatis;
             _service = service;
             _serviceMarka = serviceMarka;
             _serviceMusteri = serviceMusteri;
@@ -27,12 +29,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         {
             var model = await _service.GetCustomCarList();
             return View(model);
-        }
-
-        // GET: CarsController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
         }
 
         // GET: CarsController/Create
@@ -60,7 +56,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("", "Hata Oluştu!");
+                    ModelState.AddModelError("", "Kaydedilemedi. Resim eklediysen .jpg, .png, .webp ya da .gif olmalı.");
                 }
             }
             ViewBag.MarkaId = new SelectList(await _serviceMarka.GetAllAsync(), "Id", "Adi");
@@ -72,8 +68,8 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             ViewBag.MarkaId = new SelectList(await _serviceMarka.GetAllAsync(), "Id", "Adi");
-            var model=await _service.FindAsync(id);
-            return View(model);
+            var model = await _service.FindAsync(id);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: CarsController/Edit/5
@@ -104,7 +100,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu!");
+                    ModelState.AddModelError("","Kaydedilemedi. Resim eklediysen .jpg, .png, .webp ya da .gif olmalı.");
                 }
             }
             ViewBag.MarkaId = new SelectList(await _serviceMarka.GetAllAsync(), "Id", "Adi");
@@ -116,30 +112,32 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: CarsController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id, Arac arac)
+        public async Task<IActionResult> Delete(int id, Arac form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                // Araç silinince müşteri kaydı kalır, yalnızca araç bağlantısı kaldırılır.
-                foreach (var musteri in await _serviceMusteri.GetAllAsync(m => m.AracId == id))
-                {
-                    musteri.AracId = null;
-                }
-                _service.Delete(arac);
-                await _service.SaveAsync();
+                return NotFound();
+            }
+            if (await _serviceSatis.GetAsync(s => s.AracId == id) is not null)
+            {
+                TempData["Mesaj"] = "Bu aracın satış kaydı var, silinemez.";
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            // Araç silinince müşteri kaydı kalır, yalnızca araç bağlantısı kaldırılır.
+            foreach (var musteri in await _serviceMusteri.GetAllAsync(m => m.AracId == id))
             {
-                TempData["Mesaj"] = "Araç silinemedi. Satış kaydı olan araçlar silinemez.";
-                return RedirectToAction(nameof(Index));
+                musteri.AracId = null;
             }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

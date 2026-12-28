@@ -1,0 +1,18 @@
+﻿@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Sayfa bulunamadı" : "Hata";
+}
+
+<div class="kutu">
+    @if (Model == 404)
+    {
+        <h1 class="h2 mb-3">Sayfa bulunamadı</h1>
+        <p>Aradığın sayfa ya da araç yok. Kaldırılmış olabilir, adresi de kontrol edebilirsin.</p>
+    }
+    else
+    {
+        <h1 class="h2 mb-3">İşlem tamamlanamadı</h1>
+        <p>Sayfayı yenileyip yeniden dene. (Hata kodu: @Model)</p>
+    }
+    <a class="btn btn-levha" asp-controller="Arac" asp-action="List">Araçlara bak</a>
+</div>

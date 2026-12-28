@@ -15,13 +15,15 @@ namespace OtoServisSatis.WebUI.Controllers
         private readonly IService<Rol> _serviceRol;
         private readonly IPasswordHasher<Kullanici> _hasher;
         private readonly IService<Randevu> _serviceRandevu;
+        private readonly IService<Servis> _serviceServis;
 
-        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher, IService<Randevu> serviceRandevu)
+        public AccountController(IService<Kullanici> service, IService<Rol> serviceRol, IPasswordHasher<Kullanici> hasher, IService<Randevu> serviceRandevu, IService<Servis> serviceServis)
         {
             _service = service;
             _serviceRol = serviceRol;
             _hasher = hasher;
             _serviceRandevu = serviceRandevu;
+            _serviceServis = serviceServis;
         }
         [Authorize(Policy = "CustomerPolicy")]
         public async Task<IActionResult> Index()
@@ -34,16 +36,33 @@ namespace OtoServisSatis.WebUI.Controllers
                 return RedirectToAction(nameof(Logout));
             }
             var randevular = await _serviceRandevu.GetAllAsync(r => r.KullaniciId == model.Id);
+            var servisIdleri = randevular.Where(r => r.ServisId != null).Select(r => r.ServisId!.Value).ToList();
+            if (servisIdleri.Count > 0)
+            {
+                var servisler = await _serviceServis.GetAllAsync(s => servisIdleri.Contains(s.Id));
+                foreach (var randevu in randevular)
+                {
+                    randevu.Servis = servisler.FirstOrDefault(s => s.Id == randevu.ServisId);
+                }
+            }
             ViewBag.Randevular = randevular.OrderByDescending(r => r.Tarih).ToList();
             return View(model);
         }
-        public IActionResult Register()
+        public IActionResult Register(string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Register(Kullanici kullanici)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(Kullanici kullanici, string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
+            kullanici.Id = 0;
+            if (kullanici.Sifre?.Length < 8)
+            {
+                ModelState.AddModelError(nameof(Kullanici.Sifre), "Şifre en az 8 karakter olmalı!");
+            }
             if (ModelState.IsValid)
             {
                 try
@@ -65,7 +84,7 @@ namespace OtoServisSatis.WebUI.Controllers
                     await _service.AddAsync(kullanici);
                     await _service.SaveAsync();
                     TempData["Mesaj"] = "Kaydın tamam, şimdi giriş yapabilirsin.";
-                    return RedirectToAction(nameof(Login));
+                    return RedirectToAction(nameof(Login), new { returnUrl });
                 }
                 catch (Exception)
                 {
@@ -74,13 +93,16 @@ namespace OtoServisSatis.WebUI.Controllers
             }
             return View();
         }
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel, string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             if (!ModelState.IsValid)
             {
                 return View();
@@ -107,7 +129,12 @@ namespace OtoServisSatis.WebUI.Controllers
                     }
                     var userIdentity = new ClaimsIdentity(claims,"Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
-                    await HttpContext.SignInAsync(principal);
+                    await HttpContext.SignInAsync(principal, new AuthenticationProperties { IsPersistent = customerViewModel.BeniHatirla });
+                    // Yalnızca kendi sitemizdeki adrese döneriz, dışarıya yönlendirme yapılamaz.
+                    if (Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
                     if (rol?.Adi == "Admin")
                     {
                        return Redirect("/Admin");

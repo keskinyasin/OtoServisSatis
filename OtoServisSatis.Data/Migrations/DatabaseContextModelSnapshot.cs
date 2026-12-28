@@ -190,7 +190,6 @@ namespace OtoServisSatis.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("TcNo")
-                        .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
@@ -232,6 +231,9 @@ namespace OtoServisSatis.Data.Migrations
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ServisId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Sorun")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -243,6 +245,12 @@ namespace OtoServisSatis.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("KullaniciId");
+
+                    b.HasIndex("ServisId");
+
+                    b.HasIndex("Tarih")
+                        .IsUnique()
+                        .HasFilter("[Durum] IN (0, 1, 4)");
 
                     b.ToTable("Randevular");
                 });
@@ -348,7 +356,7 @@ namespace OtoServisSatis.Data.Migrations
                     b.Property<DateTime>("ServiseGelisTarihi")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("ServistenCikisTarihi")
+                    b.Property<DateTime?>("ServistenCikisTarihi")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("YapilanIslemler")
@@ -427,7 +435,13 @@ namespace OtoServisSatis.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OtoServisSatis.Entities.Servis", "Servis")
+                        .WithMany()
+                        .HasForeignKey("ServisId");
+
                     b.Navigation("Kullanici");
+
+                    b.Navigation("Servis");
                 });
 
             modelBuilder.Entity("OtoServisSatis.Entities.Satis", b =>

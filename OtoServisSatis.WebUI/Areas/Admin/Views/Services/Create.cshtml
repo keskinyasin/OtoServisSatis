@@ -7,10 +7,25 @@
 <h1>Servis Kaydı Ekle</h1>
 
 <hr />
+@if (ViewBag.OnayliRandevular is List<Randevu> { Count: > 0 } onayliRandevular)
+{
+    <div class="alert alert-info">
+        <p class="mb-2">Araç randevuyla geldiyse randevusunu seç. Bilgiler dolu gelir, üye de durumu Hesabım sayfasında görür.</p>
+        @foreach (var randevu in onayliRandevular)
+        {
+            <a class="btn btn-sm btn-primary me-2 mb-1" href="/Admin/Services/Create?randevuId=@randevu.Id">@randevu.Tarih.ToString("dd.MM.yyyy HH.mm"), @randevu.AracPlaka</a>
+        }
+    </div>
+}
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @if (ViewBag.RandevuId is int randevuId)
+            {
+                <input type="hidden" name="randevuId" value="@randevuId" />
+                <p class="alert alert-info">Bilgiler randevudan geldi. Ücreti ve tahmini çıkış tarihini ekleyip kaydet.</p>
+            }
             <div class="form-group">
                 <label asp-for="ServiseGelisTarihi" class="control-label"></label>
                 <input asp-for="ServiseGelisTarihi" class="form-control" />

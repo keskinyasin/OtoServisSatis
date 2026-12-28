@@ -1,14 +1,14 @@
 ﻿@model RandevuViewModel
 @{
-    ViewData["Title"] = "Servis randevusu";
+    ViewData["Title"] = "Servis randevusu al";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="kutu">
-            <h1 class="h3 mb-1">Servis randevusu</h1>
+            <h1 class="h3 mb-1">Servis randevusu al</h1>
             <p>Pazar dışında her gün 09.00 ile 18.00 arası açığız.</p>
-            <form asp-action="Index">
+            <form asp-action="Index" data-dolu-saatler="@Url.Action("DoluSaatler")" id="randevuFormu">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
                 <div class="row">
                 <div class="col-md-6 mb-3">
@@ -25,6 +25,7 @@
                         }
                     </select>
                     <span asp-validation-for="Saat" class="text-danger"></span>
+                    <div id="saatBilgisi" class="form-text" role="status"></div>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="AracPlaka" class="form-label"></label>
@@ -50,4 +51,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
 }

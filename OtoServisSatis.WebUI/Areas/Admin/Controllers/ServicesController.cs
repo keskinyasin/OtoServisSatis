@@ -10,9 +10,11 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
     public class ServicesController : Controller
     {
         private readonly IService<Servis> _service;
+        private readonly IService<Randevu> _serviceRandevu;
 
-        public ServicesController(IService<Servis> service)
+        public ServicesController(IService<Servis> service, IService<Randevu> serviceRandevu)
         {
+            _serviceRandevu = serviceRandevu;
             _service = service;
         }
 
@@ -23,45 +25,92 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             return View(model);
         }
 
-        // GET: ServicesController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
         // GET: ServicesController/Create
-        public ActionResult Create()
+        public async Task<ActionResult> Create(int? randevuId)
         {
-            return View();
+            if (randevuId is null)
+            {
+                // Elle kayıt açmadan önce bekleyen onaylı randevular önerilir.
+                ViewBag.OnayliRandevular = (await _serviceRandevu.GetAllAsync(r => r.Durum == RandevuDurumu.Onaylandi)).OrderBy(r => r.Tarih).ToList();
+                return View();
+            }
+
+            var randevu = await _serviceRandevu.FindAsync(randevuId.Value);
+            if (randevu is null)
+            {
+                return NotFound();
+            }
+            if (randevu.Durum != RandevuDurumu.Onaylandi)
+            {
+                return RandevuyaDon();
+            }
+
+            ViewBag.RandevuId = randevu.Id;
+            var arac = randevu.AracBilgisi.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            return View(new Servis
+            {
+                ServiseGelisTarihi = DateTime.Today.AddHours(DateTime.Now.Hour).AddMinutes(DateTime.Now.Minute),
+                AracPlaka = randevu.AracPlaka,
+                Marka = arac.ElementAtOrDefault(0) ?? "",
+                Model = arac.ElementAtOrDefault(1),
+                AracSorunu = randevu.Sorun,
+                Notlar = $"Randevu: {randevu.Tarih:dd.MM.yyyy HH.mm}"
+            });
         }
 
         // POST: ServicesController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(Servis servis)
+        public async Task<ActionResult> Create(Servis servis, int? randevuId)
         {
+            Randevu? randevu = null;
+            if (randevuId is not null)
+            {
+                randevu = await _serviceRandevu.FindAsync(randevuId.Value);
+                if (randevu is null)
+                {
+                    return NotFound();
+                }
+                if (randevu.Durum != RandevuDurumu.Onaylandi)
+                {
+                    return RandevuyaDon();
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
+                    if (randevu is not null)
+                    {
+                        // Servis kaydı ve randevunun durumu aynı anda kaydedilir.
+                        randevu.Durum = RandevuDurumu.ServiseAlindi;
+                        randevu.Servis = servis;
+                    }
                     await _service.AddAsync(servis);
                     await _service.SaveAsync();
                     return RedirectToAction(nameof(Index));
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu!");
+                    ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
+            ViewBag.RandevuId = randevuId;
             return View(servis);
+        }
 
+        private RedirectToActionResult RandevuyaDon()
+        {
+            TempData["Mesaj"] = "Servis kaydı yalnızca onaylanmış randevudan ve bir kez açılabilir.";
+            return RedirectToAction("Index", "Appointments");
         }
 
         // GET: ServicesController/Edit/5
         public async Task<ActionResult> Edit(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: ServicesController/Edit/5
@@ -79,7 +128,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("", "Hata Oluştu!");
+                    ModelState.AddModelError("", "Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             return View(servis);
@@ -89,24 +138,29 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: ServicesController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, Servis servis)
+        public async Task<IActionResult> Delete(int id, Servis form)
         {
-            try
+            var kayit = await _service.FindAsync(id);
+            if (kayit is null)
             {
-                _service.Delete(servis);
-                _service.Save();
-                return RedirectToAction(nameof(Index));
+                return NotFound();
             }
-            catch
+            // Kayıt silinirse randevu yeniden "Onaylandı" olur, servis kaydı tekrar açılabilir.
+            var randevu = await _serviceRandevu.GetAsync(r => r.ServisId == id);
+            if (randevu is not null)
             {
-                return View();
+                randevu.ServisId = null;
+                randevu.Durum = RandevuDurumu.Onaylandi;
             }
+            _service.Delete(kayit);
+            await _service.SaveAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }

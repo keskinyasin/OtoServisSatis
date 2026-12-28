@@ -36,12 +36,6 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
             return View(model);
         }
 
-        // GET: SalesController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
         // GET: SalesController/Create
         public async Task<IActionResult> Create()
         {
@@ -74,7 +68,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu!");
+                    ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             await ListeleriDoldurAsync();
@@ -85,7 +79,11 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var model = await _service.FindAsync(id);
-            await ListeleriDoldurAsync(model?.AracId);
+            if (model is null)
+            {
+                return NotFound();
+            }
+            await ListeleriDoldurAsync(model.AracId);
             return View(model);
         }
 
@@ -130,7 +128,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                 }
                 catch
                 {
-                    ModelState.AddModelError("","Hata Oluştu!");
+                    ModelState.AddModelError("","Kaydedilemedi, bilgileri kontrol edip yeniden dene.");
                 }
             }
             await ListeleriDoldurAsync(satis.AracId);
@@ -141,7 +139,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var model = await _service.FindAsync(id);
-            return View(model);
+            return model is null ? NotFound() : View(model);
         }
 
         // POST: SalesController/Delete/5
