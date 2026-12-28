@@ -48,13 +48,15 @@ namespace OtoServisSatis.WebUI.Controllers
             ViewBag.Randevular = randevular.OrderByDescending(r => r.Tarih).ToList();
             return View(model);
         }
-        public IActionResult Register()
+        public IActionResult Register(string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Register(Kullanici kullanici)
+        public async Task<IActionResult> Register(Kullanici kullanici, string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             if (ModelState.IsValid)
             {
                 try
@@ -76,7 +78,7 @@ namespace OtoServisSatis.WebUI.Controllers
                     await _service.AddAsync(kullanici);
                     await _service.SaveAsync();
                     TempData["Mesaj"] = "Kaydın tamam, şimdi giriş yapabilirsin.";
-                    return RedirectToAction(nameof(Login));
+                    return RedirectToAction(nameof(Login), new { returnUrl });
                 }
                 catch (Exception)
                 {
@@ -85,13 +87,15 @@ namespace OtoServisSatis.WebUI.Controllers
             }
             return View();
         }
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel)
+        public async Task<IActionResult> Login(CustomerLoginViewModel customerViewModel, string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             if (!ModelState.IsValid)
             {
                 return View();
@@ -118,7 +122,12 @@ namespace OtoServisSatis.WebUI.Controllers
                     }
                     var userIdentity = new ClaimsIdentity(claims,"Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
-                    await HttpContext.SignInAsync(principal);
+                    await HttpContext.SignInAsync(principal, new AuthenticationProperties { IsPersistent = customerViewModel.BeniHatirla });
+                    // Yalnızca kendi sitemizdeki adrese döneriz, dışarıya yönlendirme yapılamaz.
+                    if (Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
                     if (rol?.Adi == "Admin")
                     {
                        return Redirect("/Admin");
