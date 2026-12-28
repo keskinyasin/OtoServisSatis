@@ -1,4 +1,5 @@
-﻿
+﻿@inject Microsoft.Extensions.Options.IOptions<OtoServisSatis.WebUI.Demo.DemoOptions> Demo
+
 @{
     Layout = null;
 }
@@ -26,6 +27,15 @@
                             <div class="card shadow-lg border-0 rounded-lg mt-5">
                                 <div class="card-header"><h3 class="text-center font-weight-light my-4">Yönetici girişi</h3></div>
                                 <div class="card-body">
+                                    @if (Demo.Value.Enabled)
+                                    {
+                                        <div class="alert alert-info">
+                                            <strong>Demo yönetici hesabı</strong><br />
+                                            E-posta: @Demo.Value.AdminEmail<br />
+                                            Şifre: @Demo.Value.AdminPassword<br />
+                                            Veriler her gece sıfırlanır.
+                                        </div>
+                                    }
                                     <form asp-action="Index">
                                         <div class="form-floating mb-3">
                                             <input class="form-control" id="inputEmail" type="email" name="email" placeholder="name@example.com" />
