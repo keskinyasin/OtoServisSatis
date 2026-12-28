@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
+using OtoServisSatis.WebUI.Utils;
 using System.Security.Claims;
 
 namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
@@ -55,7 +56,7 @@ namespace OtoServisSatis.WebUI.Areas.Admin.Controllers
                     }
                     var userIdentity = new ClaimsIdentity(claims, "Login");
                     ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
-                    await HttpContext.SignInAsync(principal);
+                    await HttpContext.SignInAsync(principal, OturumKontrolu.Ozellikler(beniHatirla: false));
                     return Redirect("/Admin");
                 }
             }

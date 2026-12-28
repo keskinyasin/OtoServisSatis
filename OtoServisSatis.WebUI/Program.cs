@@ -24,7 +24,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     x.AccessDeniedPath = "/AccessDenied";
     x.LogoutPath = "/Account/Logout";
     x.Cookie.Name = "Tekerya.Oturum";
-    // "Beni hatırla" seçilmezse oturum tarayıcı kapanınca biter, seçilirse 7 gün sürer.
+    // "Beni hatırla" seçilmezse oturum 2 saat işlem yapılmayınca biter, seçilirse 7 gün sürer.
     x.ExpireTimeSpan = TimeSpan.FromDays(7);
     x.Cookie.IsEssential = true;
     // Silinen, pasif yapılan ya da rolü değişen kullanıcının açık oturumu geçersiz olur.
@@ -39,6 +39,7 @@ builder.Services.AddAuthorization(x =>
 });
 
 var app = builder.Build();
+OturumKontrolu.Baslat();
 
 using (var scope = app.Services.CreateScope())
 {
