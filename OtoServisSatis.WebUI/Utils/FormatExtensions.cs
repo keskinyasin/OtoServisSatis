@@ -13,6 +13,29 @@ namespace OtoServisSatis.WebUI.Utils
         public static string ResimYolu(this string? resim) =>
             "/Img/Cars/" + (string.IsNullOrEmpty(resim) ? "fotograf-yok.svg" : resim);
 
+        public static string Metin(this TalepTuru tur) => tur switch
+        {
+            TalepTuru.Gormek => "Görmek istiyor",
+            TalepTuru.SatinAlma => "Satın almak istiyor",
+            _ => "Bilgi istiyor"
+        };
+
+        public static string Metin(this TalepDurumu durum) => durum switch
+        {
+            TalepDurumu.Gorusuluyor => "Görüşülüyor",
+            TalepDurumu.Satildi => "Satıldı",
+            TalepDurumu.Kapandi => "Kapandı",
+            _ => "Yeni"
+        };
+
+        public static string Renk(this TalepDurumu durum) => durum switch
+        {
+            TalepDurumu.Gorusuluyor => "text-bg-info",
+            TalepDurumu.Satildi => "text-bg-success",
+            TalepDurumu.Kapandi => "text-bg-secondary",
+            _ => "text-bg-warning"
+        };
+
         public static string Metin(this RandevuDurumu durum) => durum switch
         {
             RandevuDurumu.Onaylandi => "Onaylandı",

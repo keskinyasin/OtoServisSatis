@@ -6,6 +6,21 @@
 
 <h1 class="mt-4 mb-4">Yönetim Paneli</h1>
 
+@if (Model.YeniTalep > 0 || Model.BekleyenRandevu > 0)
+{
+    <div class="alert alert-warning">
+        Seni bekleyenler:
+        @if (Model.YeniTalep > 0)
+        {
+            <a class="alert-link me-3" href="/Admin/Requests">@Model.YeniTalep yeni talep</a>
+        }
+        @if (Model.BekleyenRandevu > 0)
+        {
+            <a class="alert-link" href="/Admin/Appointments">@Model.BekleyenRandevu onay bekleyen randevu</a>
+        }
+    </div>
+}
+
 <div class="row">
     <div class="col-xl-3 col-md-6">
         <div class="card bg-primary text-white mb-4">

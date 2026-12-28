@@ -10,12 +10,14 @@ namespace OtoServisSatis.WebUI.Controllers
         private readonly ICarService _serviceArac;
         private readonly IService<Musteri> _serviceMusteri;
         private readonly IService<Marka> _serviceMarka;
+        private readonly IService<Talep> _serviceTalep;
 
-        public AracController(ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Marka> serviceMarka)
+        public AracController(ICarService serviceArac, IService<Musteri> serviceMusteri, IService<Marka> serviceMarka, IService<Talep> serviceTalep)
         {
             _serviceArac = serviceArac;
             _serviceMusteri = serviceMusteri;
             _serviceMarka = serviceMarka;
+            _serviceTalep = serviceTalep;
         }
 
         public async Task<IActionResult> Index(int id)
@@ -64,16 +66,30 @@ namespace OtoServisSatis.WebUI.Controllers
             {
                 try
                 {
-                    await _serviceMusteri.AddAsync(new Musteri
+                    // Aynı e-postayla gelen kişi için ikinci müşteri kaydı açılmaz.
+                    var musteri = await _serviceMusteri.GetAsync(m => m.Email == talep.Email);
+                    if (musteri is null)
                     {
-                        Adi = talep.Adi,
-                        Soyadi = talep.Soyadi,
-                        Email = talep.Email,
+                        musteri = new Musteri
+                        {
+                            Adi = talep.Adi,
+                            Soyadi = talep.Soyadi,
+                            Email = talep.Email,
+                            Telefon = talep.Telefon,
+                            AracId = talep.AracId
+                        };
+                        await _serviceMusteri.AddAsync(musteri);
+                        await _serviceMusteri.SaveAsync();
+                    }
+                    await _serviceTalep.AddAsync(new Talep
+                    {
+                        Tur = talep.Tur,
+                        AracId = talep.AracId,
+                        MusteriId = musteri.Id,
                         Telefon = talep.Telefon,
-                        Notlar = talep.Notlar,
-                        AracId = talep.AracId
+                        Mesaj = talep.Notlar
                     });
-                    await _serviceMusteri.SaveAsync();
+                    await _serviceTalep.SaveAsync();
                     TempData["Mesaj"] = "Talebini aldık. En kısa sürede sana ulaşacağız.";
                     return RedirectToAction(nameof(Index), new { id = talep.AracId });
                 }

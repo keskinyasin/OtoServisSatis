@@ -1,10 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using OtoServisSatis.Entities;
+using System.ComponentModel.DataAnnotations;
 
 namespace OtoServisSatis.WebUI.Models
 {
     public class BilgiTalebiViewModel
     {
         public int AracId { get; set; }
+
+        [Display(Name = "Ne istiyorsun?"), EnumDataType(typeof(TalepTuru), ErrorMessage = "Listeden birini seç!")]
+        public TalepTuru Tur { get; set; }
 
         [Display(Name = "Ad"), StringLength(50), Required(ErrorMessage = "{0} boş bırakılamaz!")]
         public string Adi { get; set; } = "";

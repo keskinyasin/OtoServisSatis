@@ -11,6 +11,11 @@
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @if (ViewBag.TalepId is int talepId)
+            {
+                <input type="hidden" name="talepId" value="@talepId" />
+                <p class="alert alert-info">Araç ve müşteri talepten geldi. Anlaştığınız fiyatı yazıp kaydet.</p>
+            }
             <div class="form-group">
                 <label asp-for="AracId" class="control-label"></label>
                 <select asp-for="AracId" class ="form-select" asp-items="ViewBag.AracId"></select>
