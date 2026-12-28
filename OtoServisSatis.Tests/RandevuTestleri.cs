@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Tests.Sahte;
 using OtoServisSatis.WebUI.Areas.Admin.Controllers;
@@ -49,6 +50,7 @@ namespace OtoServisSatis.Tests
         [Theory]
         [InlineData(RandevuDurumu.Bekliyor, 1)]
         [InlineData(RandevuDurumu.Onaylandi, 1)]
+        [InlineData(RandevuDurumu.ServiseAlindi, 1)]
         [InlineData(RandevuDurumu.Reddedildi, 2)]
         [InlineData(RandevuDurumu.IptalEdildi, 2)]
         public async Task Dolu_saate_randevu_alinamaz_reddedilen_saat_bosalir(RandevuDurumu mevcutDurum, int beklenenKayit)
@@ -115,6 +117,33 @@ namespace OtoServisSatis.Tests
 
             Assert.IsType<NotFoundResult>(sonuc);
             Assert.Equal(RandevuDurumu.Bekliyor, _randevular.Kayitlar[0].Durum);
+        }
+
+        [Fact]
+        public async Task Ayni_anda_gelen_ikinci_istek_dolu_saat_mesaji_alir()
+        {
+            _randevular.KayitHatasi = new DbUpdateException("Benzersiz indeks");
+            var controller = new RandevuController(_randevular).Hazirla();
+
+            var sonuc = await controller.Index(Istek(Sonraki(DayOfWeek.Monday)));
+
+            Assert.IsType<ViewResult>(sonuc);
+            Assert.False(controller.ModelState.IsValid);
+        }
+
+        [Theory]
+        [InlineData(RandevuDurumu.Onaylandi, RandevuDurumu.ServiseAlindi, 1)]
+        [InlineData(RandevuDurumu.Bekliyor, RandevuDurumu.Bekliyor, 0)]
+        [InlineData(RandevuDurumu.ServiseAlindi, RandevuDurumu.ServiseAlindi, 0)]
+        public async Task Servis_kaydi_yalnizca_onayli_randevudan_bir_kez_acilir(RandevuDurumu once, RandevuDurumu sonra, int beklenenServis)
+        {
+            _randevular.Add(new Randevu { Durum = once });
+            var servisler = new SahteServis<Servis>();
+
+            await new ServicesController(servisler, _randevular).Hazirla().Create(new Servis(), randevuId: 1);
+
+            Assert.Equal(sonra, _randevular.Kayitlar[0].Durum);
+            Assert.Equal(beklenenServis, servisler.Kayitlar.Count);
         }
 
         [Fact]

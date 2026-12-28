@@ -18,7 +18,8 @@ namespace OtoServisSatis.WebUI.Utils
             RandevuDurumu.Onaylandi => "Onaylandı",
             RandevuDurumu.Reddedildi => "Reddedildi",
             RandevuDurumu.IptalEdildi => "İptal edildi",
-            _ => "Bekliyor"
+            RandevuDurumu.ServiseAlindi => "Servise alındı",
+            _ => "Onay bekliyor"
         };
 
         public static string Renk(this RandevuDurumu durum) => durum switch
@@ -26,7 +27,27 @@ namespace OtoServisSatis.WebUI.Utils
             RandevuDurumu.Onaylandi => "text-bg-success",
             RandevuDurumu.Reddedildi => "text-bg-danger",
             RandevuDurumu.IptalEdildi => "text-bg-secondary",
+            RandevuDurumu.ServiseAlindi => "text-bg-info",
             _ => "text-bg-warning"
+        };
+
+        /// <summary>Üyenin Hesabım sayfasındaki kutunun rengi.</summary>
+        public static string KutuRengi(this RandevuDurumu durum) => durum switch
+        {
+            RandevuDurumu.Onaylandi => "alert-success",
+            RandevuDurumu.Reddedildi => "alert-danger",
+            RandevuDurumu.IptalEdildi => "alert-secondary",
+            RandevuDurumu.ServiseAlindi => "alert-info",
+            _ => "alert-warning"
+        };
+
+        public static string UyeAciklamasi(this RandevuDurumu durum) => durum switch
+        {
+            RandevuDurumu.Onaylandi => "Seni bekliyoruz. Aracını bu gün ve saatte servise getir.",
+            RandevuDurumu.Reddedildi => "Bu saat için randevu veremedik. Başka bir saat seçip yeniden isteyebilirsin.",
+            RandevuDurumu.IptalEdildi => "Bu randevuyu iptal ettin.",
+            RandevuDurumu.ServiseAlindi => "Aracını teslim aldık, servis işlemi başladı.",
+            _ => "Talebin bize ulaştı. Onaylanınca bu kutu yeşile döner."
         };
     }
 }

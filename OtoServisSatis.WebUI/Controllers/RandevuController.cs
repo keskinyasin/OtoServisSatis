@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OtoServisSatis.Entities;
 using OtoServisSatis.Service.Abstract;
 using OtoServisSatis.WebUI.Models;
@@ -34,8 +35,7 @@ namespace OtoServisSatis.WebUI.Controllers
             {
                 // Reddedilen ya da iptal edilen randevunun saati yeniden boşa çıkar.
                 var tarih = model.Tarih;
-                var dolu = await _service.GetAsync(r => r.Tarih == tarih && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi));
-                if (dolu is null)
+                if (!await SaatDoluAsync(tarih))
                 {
                     await _service.AddAsync(new Randevu
                     {
@@ -45,14 +45,43 @@ namespace OtoServisSatis.WebUI.Controllers
                         AracBilgisi = model.AracBilgisi,
                         Sorun = model.Sorun
                     });
-                    await _service.SaveAsync();
-                    TempData["Mesaj"] = "Randevu talebini aldık. Onaylanınca bu sayfada görürsün.";
-                    return RedirectToAction("Index", "Account");
+                    try
+                    {
+                        await _service.SaveAsync();
+                        TempData["Mesaj"] = "Randevu talebini aldık. Durumunu aşağıdaki kutudan izleyebilirsin.";
+                        return RedirectToAction("Index", "Account");
+                    }
+                    catch (DbUpdateException)
+                    {
+                        // İki üye aynı anda aynı saati istediyse benzersiz indeks ikincisini durdurur.
+                        if (!await SaatDoluAsync(tarih))
+                        {
+                            throw;
+                        }
+                    }
                 }
                 ModelState.AddModelError(nameof(model.Saat), "Bu saat dolu, başka bir saat seç!");
             }
             return View(model);
         }
+
+        // Formda gün seçilince dolu ve geçmiş saatler seçilemez hale gelir.
+        [HttpGet]
+        public async Task<IActionResult> DoluSaatler(DateTime gun)
+        {
+            var baslangic = gun.Date;
+            var bitis = baslangic.AddDays(1);
+            var randevular = await _service.GetAllAsync(r => r.Tarih >= baslangic && r.Tarih < bitis
+                && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi);
+            var dolu = randevular.Select(r => r.Tarih.Hour);
+            var gecmis = Enumerable.Range(RandevuViewModel.IlkSaat, RandevuViewModel.SonSaat - RandevuViewModel.IlkSaat + 1)
+                .Where(saat => baslangic.AddHours(saat) <= DateTime.Now);
+            return Json(dolu.Union(gecmis).Order());
+        }
+
+        private async Task<bool> SaatDoluAsync(DateTime tarih) =>
+            await _service.GetAsync(r => r.Tarih == tarih
+                && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi) is not null;
 
         [HttpPost]
         [ValidateAntiForgeryToken]

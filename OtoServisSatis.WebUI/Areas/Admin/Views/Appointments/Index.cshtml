@@ -37,6 +37,10 @@ else
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
                             </form>
                         }
+                        else if (randevu.Durum == RandevuDurumu.Onaylandi)
+                        {
+                            <a class="btn btn-sm btn-primary" href="/Admin/Services/Create?randevuId=@randevu.Id">Servis kaydı aç</a>
+                        }
                     </td>
                 </tr>
             }
