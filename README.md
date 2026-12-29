@@ -4,6 +4,10 @@
 
 A web application for a fictional car dealership with its own repair shop. Visitors browse cars and ask about them, members book service appointments, and staff run everything from an admin panel. The interface is in Turkish.
 
+**Live demo:** [tekerya.somee.com](https://tekerya.somee.com)
+
+The login pages show a shared member and admin account you can use. Data is fictional and resets every night. The demo runs on free hosting, so the first page can load slowly and the host adds a small ad at the bottom.
+
 ![Home page with a banner and featured cars](docs/images/anasayfa.png)
 
 ## Features
